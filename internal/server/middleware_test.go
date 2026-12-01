@@ -87,11 +87,32 @@ func TestRateLimiterCapsTrackedIPs(t *testing.T) {
 		limiter.visits[fmt.Sprintf("ip-%d", i)] = []time.Time{now}
 	}
 
-	if ok, _ := limiter.allow("203.0.113.1"); ok {
-		t.Fatal("new IP allowed although the limiter is full")
+	// A full limiter must not lock out every new visitor; it lets them
+	// through without tracking them, so memory stays bounded.
+	if ok, _ := limiter.allow("203.0.113.1"); !ok {
+		t.Fatal("new IP denied because the limiter is full")
+	}
+	if _, tracked := limiter.visits["203.0.113.1"]; tracked {
+		t.Fatal("new IP was tracked beyond maxTrackedIPs")
 	}
 	if ok, _ := limiter.allow("ip-1"); !ok {
 		t.Fatal("already tracked IP was denied")
+	}
+}
+
+func TestRateKeyGroupsIPv6By64(t *testing.T) {
+	cases := map[string]string{
+		"203.0.113.7":              "203.0.113.7",
+		"::ffff:203.0.113.7":       "203.0.113.7",
+		"2001:db8:1:2:aaaa::1":     "2001:db8:1:2::/64",
+		"2001:db8:1:2:ffff:ffff::": "2001:db8:1:2::/64",
+		"fe80::1%eth0":             "fe80::/64",
+		"not-an-ip":                "not-an-ip",
+	}
+	for in, want := range cases {
+		if got := rateKey(in); got != want {
+			t.Errorf("rateKey(%q) = %q, want %q", in, got, want)
+		}
 	}
 }
 
