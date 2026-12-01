@@ -266,7 +266,8 @@ so you only set what you want to change.
 | `RATE_LIMIT_ENABLED` | `true` | Enable per-IP rate limiting |
 | `RATE_LIMIT_WINDOW` | `1m` | Sliding window duration |
 | `RATE_LIMIT_REQUESTS` | `120` | Allowed requests per window |
-| `TRUST_PROXY` | `true` | Honor `CF-Connecting-IP` / `X-Forwarded-For` / `X-Real-IP` for the client IP, but only from `TRUSTED_PROXIES` |
+| `TRUST_PROXY` | `true` | Honor `X-Forwarded-For` / `X-Real-IP` (and `CF-Connecting-IP`, see below) for the client IP, but only from `TRUSTED_PROXIES` |
+| `TRUST_CF_CONNECTING_IP` | `false` | Also honor `CF-Connecting-IP`. Enable only when Cloudflare fronts every request; other proxies pass a client-sent copy through, which lets clients pick their own rate-limit key |
 | `TRUSTED_PROXIES` | loopback + RFC1918 + `fc00::/7` | Comma-separated CIDRs/IPs whose forwarding headers are trusted. Requests from any other peer are keyed by their socket address. Add your CDN's ranges (e.g. Cloudflare) if it connects to the app directly |
 
 ### Image proxy

@@ -44,6 +44,8 @@ services:
       RATE_LIMIT_WINDOW: "${RATE_LIMIT_WINDOW:-1m}"
       RATE_LIMIT_REQUESTS: "${RATE_LIMIT_REQUESTS:-120}"
       TRUST_PROXY: "${TRUST_PROXY:-true}"
+      # Honor CF-Connecting-IP only when Cloudflare fronts every request.
+      TRUST_CF_CONNECTING_IP: "${TRUST_CF_CONNECTING_IP:-false}"
       # Forwarding headers are only honored from these peers (comma-separated
       # CIDRs). Add your CDN's ranges (e.g. Cloudflare) if it connects directly.
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}"

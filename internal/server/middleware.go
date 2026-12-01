@@ -100,14 +100,18 @@ func nonceFrom(ctx context.Context) string {
 
 // clientIP returns the address used for rate limiting. Forwarding headers are
 // only honored when trustProxy is set and the direct peer is a trusted proxy;
-// otherwise any client could spoof its IP.
-func clientIP(r *http.Request, trustProxy bool, trusted []netip.Prefix) string {
+// otherwise any client could spoof its IP. CF-Connecting-IP is only honored
+// when trustCF is set: a non-Cloudflare proxy passes a client-sent copy
+// through unchanged, and it is checked before X-Forwarded-For.
+func clientIP(r *http.Request, trustProxy, trustCF bool, trusted []netip.Prefix) string {
 	peer := remoteIP(r)
 	if !trustProxy || !inPrefixes(peer, trusted) {
 		return peer
 	}
-	if ip := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); isValidIP(ip) {
-		return ip
+	if trustCF {
+		if ip := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); isValidIP(ip) {
+			return ip
+		}
 	}
 	if ip := forwardedClientIP(r.Header.Get("X-Forwarded-For"), trusted); ip != "" {
 		return ip
@@ -186,7 +190,7 @@ func (s *Server) rateLimit(next http.Handler) http.Handler {
 			return
 		}
 
-		ip := clientIP(r, s.cfg.TrustProxy, s.cfg.TrustedProxies)
+		ip := clientIP(r, s.cfg.TrustProxy, s.cfg.TrustCFConnectingIP, s.cfg.TrustedProxies)
 		if ok, retry := s.limiter.allow(rateKey(ip)); !ok {
 			if retry < time.Second {
 				retry = time.Second
