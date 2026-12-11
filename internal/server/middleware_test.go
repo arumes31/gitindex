@@ -5,10 +5,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"strings"
 	"testing"
 	"time"
 
 	"gitindex/internal/config"
+	"gitindex/internal/imageproxy"
 )
 
 var testTrusted = []netip.Prefix{
@@ -188,5 +190,36 @@ func TestSecurityHeaders(t *testing.T) {
 	}
 	if got := rr.Header().Get("X-Content-Type-Options"); got != "nosniff" {
 		t.Fatalf("X-Content-Type-Options = %q, want nosniff", got)
+	}
+}
+
+func TestHSTSOnlyForHTTPSSite(t *testing.T) {
+	for siteURL, want := range map[string]string{
+		"https://example.com":   "max-age=31536000",
+		"http://localhost:6541": "",
+	} {
+		s := &Server{cfg: config.Config{SiteURL: siteURL}}
+		rr := httptest.NewRecorder()
+		s.securityHeaders(http.NotFoundHandler()).ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/", nil))
+		if got := rr.Header().Get("Strict-Transport-Security"); got != want {
+			t.Errorf("SiteURL %s: Strict-Transport-Security = %q, want %q", siteURL, got, want)
+		}
+	}
+}
+
+// The header avatar goes through /img, which refuses unsigned URLs.
+func TestBaseSignsAvatar(t *testing.T) {
+	s := &Server{
+		cfg:    config.Config{GitHubUser: "u", SiteURL: "https://example.com"},
+		images: imageproxy.New(nil, 0, []byte("secret")),
+	}
+	d := s.base(httptest.NewRequest(http.MethodGet, "/", nil))
+	rr := httptest.NewRecorder()
+	s.images.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, d.Avatar+"x", nil))
+	if !strings.Contains(d.Avatar, "&s=") || rr.Code != http.StatusForbidden {
+		t.Fatalf("Avatar = %q (tampered status %d), want a signed /img URL", d.Avatar, rr.Code)
+	}
+	if d.OGImage != "https://example.com"+d.Avatar {
+		t.Fatalf("OGImage = %q, want site URL + avatar", d.OGImage)
 	}
 }

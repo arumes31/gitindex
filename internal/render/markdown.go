@@ -33,7 +33,9 @@ func buildPolicy() *bluemonday.Policy {
 	// Only syntax-highlighting hints; README HTML must not reuse site classes.
 	p.AllowAttrs("class").Matching(regexp.MustCompile(`^language-[\w-]+$`)).OnElements("code")
 	p.AllowElements("details", "summary", "del", "ins", "sup", "sub", "kbd")
-	p.AllowAttrs("type", "checked", "disabled").OnElements("input")
+	// Task-list checkboxes only; rewriteURLs drops every other <input>.
+	p.AllowAttrs("type").Matching(regexp.MustCompile(`(?i)^checkbox$`)).OnElements("input")
+	p.AllowAttrs("checked", "disabled").OnElements("input")
 	p.RequireNoFollowOnLinks(true)
 	p.AddTargetBlankToFullyQualifiedLinks(true)
 	// Our proxied image src and resolved links are root-relative ("/img?...").
@@ -91,6 +93,13 @@ func rewriteURLs(htmlStr, rawBase, blobBase string) string {
 		if n.Type == html.ElementNode {
 			rewriteAttr(n, "id", prefixID)
 			switch n.DataAtom {
+			case atom.Input:
+				// Only task-list checkboxes may render. The sanitizer can strip
+				// a type attribute but would keep the element as a text field,
+				// so turn any other input into a comment, which it removes.
+				if !hasCheckboxType(n) {
+					n.Type, n.Data, n.Attr = html.CommentNode, "", nil
+				}
 			case atom.Img:
 				rewriteAttr(n, "src", func(v string) string {
 					return proxify(resolveImageURL(v, rawBase))
@@ -152,6 +161,15 @@ func proxify(abs string) string {
 		return "/img?u=" + url.QueryEscape(abs)
 	}
 	return abs
+}
+
+func hasCheckboxType(n *html.Node) bool {
+	for _, a := range n.Attr {
+		if a.Namespace == "" && a.Key == "type" { // not xlink:type
+			return strings.EqualFold(a.Val, "checkbox")
+		}
+	}
+	return false
 }
 
 func rewriteAttr(n *html.Node, key string, fn func(string) string) {

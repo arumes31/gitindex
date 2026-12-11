@@ -237,6 +237,11 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		h.Set("X-Frame-Options", "DENY")
 		h.Set("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+		h.Set("Cross-Origin-Opener-Policy", "same-origin")
+		// Browsers ignore HSTS over plain HTTP, so only send it for an https site.
+		if strings.HasPrefix(s.cfg.SiteURL, "https://") {
+			h.Set("Strict-Transport-Security", "max-age=31536000")
+		}
 
 		next.ServeHTTP(w, r)
 	})

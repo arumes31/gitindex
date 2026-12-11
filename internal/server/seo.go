@@ -2,8 +2,10 @@ package server
 
 import (
 	"fmt"
+	"html"
 	"log"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -33,7 +35,7 @@ func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
 
 	add := func(loc, lastmod, freq, prio string) {
-		b.WriteString("  <url><loc>" + loc + "</loc>")
+		b.WriteString("  <url><loc>" + html.EscapeString(loc) + "</loc>")
 		if lastmod != "" {
 			b.WriteString("<lastmod>" + lastmod + "</lastmod>")
 		}
@@ -75,7 +77,7 @@ func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 		sitemapURL := s.cfg.SiteURL + "/sitemap.xml"
 		go func() {
 			time.Sleep(3 * time.Second) // wait for server to start serving
-			pingURL := fmt.Sprintf("https://www.bing.com/ping?sitemap=%s", sitemapURL)
+			pingURL := fmt.Sprintf("https://www.bing.com/ping?sitemap=%s", url.QueryEscape(sitemapURL))
 			// #nosec G107 -- fixed bing.com host; only the sitemap query param derives from config
 			resp, err := pingClient.Get(pingURL)
 			if err != nil {

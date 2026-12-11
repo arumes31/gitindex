@@ -9,7 +9,7 @@
     
     <div class="search-box">
       <input type="text" id="search-404" placeholder="Search for another project..." aria-label="Search repositories">
-      <button class="btn btn-primary" onclick="window.location.href='/?q=' + encodeURIComponent(document.getElementById('search-404').value)">Search</button>
+      <button class="btn btn-primary" id="search-404-btn">Search</button>
     </div>
 
     <div class="suggestions">
@@ -24,11 +24,10 @@
 </main>
 {{template "footer" .}}
 <script nonce="{{.Nonce}}">
-  document.getElementById('search-404').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-      window.location.href = '/?q=' + encodeURIComponent(this.value);
-    }
-  });
+  const search404 = document.getElementById('search-404');
+  const go404 = () => { window.location.href = '/?q=' + encodeURIComponent(search404.value); };
+  search404.addEventListener('keypress', (e) => { if (e.key === 'Enter') go404(); });
+  document.getElementById('search-404-btn').addEventListener('click', go404);
 </script>
 </body>
 </html>
