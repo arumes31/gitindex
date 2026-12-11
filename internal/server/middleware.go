@@ -16,7 +16,9 @@ import (
 type nonceKey struct{}
 
 // maxTrackedIPs caps the limiter's memory. Once reached (after sweeping idle
-// entries), requests from IPs not already tracked are rejected.
+// entries), requests from IPs not already tracked are let through untracked:
+// rejecting them would let anyone who can mint client keys lock every new
+// visitor out, while a key-minting client bypasses per-key limits anyway.
 const maxTrackedIPs = 100_000
 
 type rateLimiter struct {
@@ -55,7 +57,7 @@ func (l *rateLimiter) allow(ip string) (bool, time.Duration) {
 
 	visits, tracked := l.visits[ip]
 	if !tracked && len(l.visits) >= maxTrackedIPs {
-		return false, l.window
+		return true, 0
 	}
 	kept := visits[:0]
 	for _, t := range visits {
@@ -116,6 +118,23 @@ func clientIP(r *http.Request, trustProxy bool, trusted []netip.Prefix) string {
 	return peer
 }
 
+// rateKey maps a client IP to its rate-limit bucket. IPv6 clients are keyed
+// by their /64, the smallest block usually assigned to one subscriber, so
+// rotating addresses inside it does not yield fresh limits.
+func rateKey(ip string) string {
+	a, err := netip.ParseAddr(ip)
+	if err != nil {
+		return ip
+	}
+	a = a.Unmap().WithZone("")
+	if a.Is6() {
+		if p, err := a.Prefix(64); err == nil {
+			return p.String()
+		}
+	}
+	return a.String()
+}
+
 func remoteIP(r *http.Request) string {
 	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
 		return host
@@ -168,7 +187,7 @@ func (s *Server) rateLimit(next http.Handler) http.Handler {
 		}
 
 		ip := clientIP(r, s.cfg.TrustProxy, s.cfg.TrustedProxies)
-		if ok, retry := s.limiter.allow(ip); !ok {
+		if ok, retry := s.limiter.allow(rateKey(ip)); !ok {
 			if retry < time.Second {
 				retry = time.Second
 			}
@@ -218,6 +237,11 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		h.Set("X-Frame-Options", "DENY")
 		h.Set("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+		h.Set("Cross-Origin-Opener-Policy", "same-origin")
+		// Browsers ignore HSTS over plain HTTP, so only send it for an https site.
+		if strings.HasPrefix(s.cfg.SiteURL, "https://") {
+			h.Set("Strict-Transport-Security", "max-age=31536000")
+		}
 
 		next.ServeHTTP(w, r)
 	})

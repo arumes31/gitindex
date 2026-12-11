@@ -2,6 +2,7 @@
 .gitignore
 .env
 *.md
+assets/
 !web/**
 Dockerfile
 docker-compose.yml

@@ -188,3 +188,17 @@ func mustParseURL(t *testing.T, raw string) *url.URL {
 	}
 	return u
 }
+
+func TestFetchRejectsOversizedImage(t *testing.T) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write(make([]byte, maxImageBytes+1))
+	}))
+	defer srv.Close()
+
+	h := New(nil, 0, []byte("secret"))
+	h.http = srv.Client() // the real client refuses loopback
+	if _, err := h.fetch(t.Context(), mustParseURL(t, srv.URL)); err == nil {
+		t.Fatal("fetch accepted an image larger than maxImageBytes")
+	}
+}

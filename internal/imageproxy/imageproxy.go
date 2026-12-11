@@ -240,9 +240,13 @@ func (h *Handler) fetch(ctx context.Context, u *url.URL) (cachedImage, error) {
 	if err != nil {
 		return cachedImage{}, err
 	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxImageBytes))
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxImageBytes+1))
 	if err != nil {
 		return cachedImage{}, err
+	}
+	if len(data) > maxImageBytes {
+		// Reject instead of caching a silently truncated image.
+		return cachedImage{}, fmt.Errorf("image exceeds %d bytes", maxImageBytes)
 	}
 	return cachedImage{contentType: ct, data: data}, nil
 }

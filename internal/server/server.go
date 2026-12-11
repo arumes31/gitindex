@@ -85,6 +85,7 @@ type pageData struct {
 	Description string
 	NoIndex     bool
 	OGImage     string
+	Avatar      string // signed same-origin proxy path of the GitHub avatar
 	JSONLD      template.HTML
 
 	Repos         []github.Repo
@@ -92,19 +93,19 @@ type pageData struct {
 	Repo          *github.Repo
 	ReadmeOK      bool
 	Readme        template.HTML
-	Message       string
 }
 
 func (s *Server) base(r *http.Request) pageData {
 	// og:image is the GitHub avatar served through our own same-origin proxy,
 	// so social cards work without leaking the visitor to a third party.
-	avatar := "https://github.com/" + s.cfg.GitHubUser + ".png"
+	avatar := s.images.SignURL("https://github.com/" + s.cfg.GitHubUser + ".png")
 	return pageData{
 		Cfg:                 s.cfg,
 		ImpressumConfigured: s.cfg.ImpressumConfigured(),
 		Year:                time.Now().Year(),
 		Nonce:               nonceFrom(r.Context()),
-		OGImage:             s.cfg.SiteURL + s.images.SignURL(avatar),
+		OGImage:             s.cfg.SiteURL + avatar,
+		Avatar:              avatar,
 	}
 }
 

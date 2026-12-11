@@ -11,6 +11,12 @@ services:
     build: .
     image: ${IMAGE_NAME:-gitindex:latest}
     restart: unless-stopped
+    # The app writes nothing to disk and needs no Linux capabilities.
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     ports:
       # Empty host port publishes a random available host port.
       # Set APP_PORT=6541 to pin the host port back to 6541.
@@ -80,8 +86,10 @@ services:
   redis:
     # Pinned by digest for reproducible deploys; Dependabot does not track
     # Compose files, so bump the tag and digest together when updating.
-    image: ${REDIS_IMAGE:-redis:7-alpine@sha256:892022f9f18c26c92c30e15194d132f90044af87b94a491a75429bbc3982eab1}
+    image: ${REDIS_IMAGE:-redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe}
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     # README cache lives here. Tunable persistence + memory bounds.
     # The bundled Redis is only reachable on the internal Compose network.
     # Setting REDIS_PASSWORD (recommended) enables `requirepass`, so other
