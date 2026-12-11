@@ -1,87 +1,67 @@
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="gitindex: every public repository of a GitHub user, mirrored with its README on your own domain">
+</p>
+
+<p align="center">
+  <a href="https://github.com/arumes31/gitindex/actions/workflows/go.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/go.yml/badge.svg" alt="Go build and test status"></a>
+  <a href="https://github.com/arumes31/gitindex/actions/workflows/golangci-lint.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/golangci-lint.yml/badge.svg" alt="golangci-lint status"></a>
+  <a href="https://github.com/arumes31/gitindex/actions/workflows/gosec.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/gosec.yml/badge.svg" alt="gosec status"></a>
+  <a href="https://github.com/arumes31/gitindex/actions/workflows/govulncheck.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/govulncheck.yml/badge.svg" alt="govulncheck status"></a>
+  <a href="https://github.com/arumes31/gitindex/actions/workflows/gitsecret.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/gitsecret.yml/badge.svg" alt="Gitleaks status"></a>
+  <a href="https://github.com/arumes31/gitindex/actions/workflows/ghcr.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/ghcr.yml/badge.svg" alt="Container image build status"></a>
+  <br>
+  <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.5-00ADD8?logo=go&logoColor=white" alt="Go 1.27.5"></a>
+  <a href="https://github.com/arumes31/gitindex/pkgs/container/gitindex"><img src="https://img.shields.io/badge/ghcr.io-arumes31%2Fgitindex-2496ED?logo=docker&logoColor=white" alt="Container image on ghcr.io"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT license"></a>
+</p>
+
 # gitindex
 
-A small, SEO-friendly Go web app that lists **every public repository** of a
-GitHub user and mirrors each repository's **README** on its own page — built to
-be indexed by search engines so the projects are easier to find.
+**gitindex** is a small Go web app that lists every public repository of a
+GitHub user and mirrors each repository's README on its own page. It exists so
+search engines can index your projects under your own domain.
 
-Example: https://gitindex.reitetschlaeger.com/
+**Live example:** <https://gitindex.reitetschlaeger.com/> (the default
+configuration points at [`github.com/arumes31`](https://github.com/arumes31)).
 
-<!-- Badges -->
-[![Go Build & Test](https://github.com/arumes31/gitindex/actions/workflows/go.yml/badge.svg)](https://github.com/arumes31/gitindex/actions/workflows/go.yml)
-[![Go Linter (golangci-lint)](https://github.com/arumes31/gitindex/actions/workflows/golangci-lint.yml/badge.svg)](https://github.com/arumes31/gitindex/actions/workflows/golangci-lint.yml)
-[![Go Security Scan (gosec)](https://github.com/arumes31/gitindex/actions/workflows/gosec.yml/badge.svg)](https://github.com/arumes31/gitindex/actions/workflows/gosec.yml)
-[![Go Vulnerability Scan](https://github.com/arumes31/gitindex/actions/workflows/govulncheck.yml/badge.svg)](https://github.com/arumes31/gitindex/actions/workflows/govulncheck.yml)
-[![Secret Scan (Gitleaks)](https://github.com/arumes31/gitindex/actions/workflows/gitsecret.yml/badge.svg)](https://github.com/arumes31/gitindex/actions/workflows/gitsecret.yml)
-[![Build and Push Docker Image](https://github.com/arumes31/gitindex/actions/workflows/ghcr.yml/badge.svg)](https://github.com/arumes31/gitindex/actions/workflows/ghcr.yml)
-
-[![Go Version](https://img.shields.io/badge/Go-1.26.10%20%7C%20Docker%201.27.3-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Container](https://img.shields.io/badge/ghcr.io-arumes31%2Fgitindex-2496ED?logo=docker&logoColor=white)](https://github.com/arumes31/gitindex/pkgs/container/gitindex)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
-Configured by default for [`github.com/arumes31`](https://github.com/arumes31).
-
----
-
-## Table of contents
-
-- [Features](#features)
-- [Architecture](#architecture)
-- [Routes](#routes)
-- [Quick start (Docker Compose)](#quick-start-docker-compose)
-- [Run the prebuilt image (GHCR)](#run-the-prebuilt-image-ghcr)
-- [Local development (without Docker)](#local-development-without-docker)
-- [Configuration](#configuration)
-- [Going live — checklist for search engines](#going-live--checklist-for-search-engines)
-- [Security](#security)
-- [Continuous integration](#continuous-integration)
-- [License](#license)
-
----
-
-## Features
-
-- **Live repo index** — pulls all public repos via the GitHub API (paginated, so
-  it handles the full set, not just the first 100), enriched with issue/PR counts.
-- **README mirroring** — each repo gets a page at `/repo/<name>` with its README
-  rendered from Markdown (GFM) to sanitized HTML.
-- **Redis cache in its own container** — repo metadata and rendered READMEs are
-  cached in Redis, with a background refresh that keeps the index warm. README
-  cache TTL is **≥ 24h** (enforced floor).
-- **No third-party resources** — no external CSS, JS, fonts or CDNs. README
-  images (badges, screenshots) are fetched and re-served through a **same-origin
-  image proxy**, also cached in Redis. A strict `Content-Security-Policy`
-  (`default-src 'none'`) enforces this.
-- **SEO built in** — per-page `<title>`/meta description, canonical URLs,
-  Open Graph + Twitter cards, JSON-LD structured data (`WebSite` /
-  `SoftwareSourceCode`), a dynamic `sitemap.xml`, `robots.txt`, and automatic
-  one-time sitemap submission to Bing.
-- **Impressum & Datenschutz** pages (legally required in DE/AT and expected by
-  search engines for a trustworthy site), configured via environment variables.
-- **Hardened** — runs as non-root from a distroless image, SSRF-guarded image
-  proxy (https-only, private IPs blocked at dial-time), per-IP rate limiting,
-  and security headers.
-
-## Architecture
-
-```
-browser ──► app (Go, :6541) ──► GitHub API
-                │
-                └──► redis (own container)   # repo list, rendered READMEs, proxied images
+```bash
+git clone https://github.com/arumes31/gitindex.git && cd gitindex
+docker compose up -d --build
 ```
 
-Code is split into small packages (no monolith):
+## Technology Stack
 
-| Path | Responsibility |
-|------|----------------|
-| `main.go` / `assets.go`        | bootstrap, embedded templates & static assets, container healthcheck |
-| `internal/config`              | env-based configuration |
-| `internal/cache`               | failure-tolerant Redis wrapper |
-| `internal/github`              | GitHub API client + caching + background refresh |
-| `internal/render`              | Markdown → safe, same-origin HTML |
-| `internal/imageproxy`          | SSRF-guarded, caching image proxy |
-| `internal/server`              | routing, middleware, handlers, SEO, JSON-LD |
+| Layer | Technology | Version |
+|-------|------------|---------|
+| Language | [Go](https://go.dev/) standard library `net/http` router, `html/template`, `embed` | 1.27.5 |
+| Markdown | [goldmark](https://github.com/yuin/goldmark) with GitHub Flavored Markdown | 1.8.7 |
+| HTML sanitizer | [bluemonday](https://github.com/microcosm-cc/bluemonday) | 1.0.27 |
+| Cache | [Redis](https://redis.io/) through [go-redis](https://github.com/redis/go-redis) | Redis 7, go-redis 9.23.0 |
+| HTML parsing | `golang.org/x/net/html` | 0.62.0 |
+| Frontend | Server-rendered templates, one CSS file, vanilla JS; no framework, no CDN | |
+| Runtime image | `gcr.io/distroless/static-debian12:nonroot` (multi-stage build, pinned by digest) | |
+| Deployment | Docker Compose (app and Redis), image published to GHCR | |
 
-## Routes
+## Project Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] -->|HTML, CSS, /img| A["gitindex (Go, :6541)"]
+    A -->|repo list, PR counts: token| G[GitHub API]
+    A -->|README: anonymous| G
+    A -->|"README images (https only, public IPs only)"| W[Image hosts]
+    A <-->|repo list, rendered READMEs, images| R[(Redis)]
+```
+
+- The browser only ever talks to gitindex. README images are fetched by the
+  server and re-served from `/img`, so a strict `Content-Security-Policy`
+  (`default-src 'none'`) can forbid every third-party origin.
+- A background job refreshes the repository list. Pages are served from Redis;
+  if Redis is down the app keeps working and refetches from GitHub.
+- READMEs are fetched without the token, so GitHub itself confirms a repository
+  is still public before its README is published.
+
+### Routes
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -95,52 +75,40 @@ Code is split into small packages (no monolith):
 | `GET` | `/healthz` | Liveness/readiness probe |
 | `GET` | `/static/*` | Embedded CSS / static assets |
 
-## Quick start (Docker Compose)
+## Getting Started
 
-The bundled `docker-compose.yml` runs the app **and** its Redis cache, with sane
-defaults baked in. Nothing else is required to get running:
+### Prerequisites
+
+- Docker with Compose, or Go 1.27.5+ and a Redis instance.
+- Recommended: a GitHub token (classic, `public_repo` scope). Without it the
+  GitHub API allows 60 requests per hour; with it 5000.
+
+### Quick start (Docker Compose)
+
+The bundled [`docker-compose.yml`](docker-compose.yml) runs the app and its
+Redis cache with working defaults:
 
 ```bash
 git clone https://github.com/arumes31/gitindex.git
 cd gitindex
+cp .env.example .env   # optional: set GITHUB_TOKEN, SITE_URL, IMPRESSUM_*
 docker compose up -d --build
 ```
 
-App: <http://localhost:6541> · health: `/healthz`
+Compose publishes a random host port unless `APP_PORT=6541` is set (the example
+`.env` sets it). Then open <http://localhost:6541>; the health probe is
+`/healthz`.
 
-To change anything, copy the example env file and edit it — Compose loads `.env`
-from this directory automatically:
-
-```bash
-cp .env.example .env
-# edit .env: set GITHUB_TOKEN, SITE_URL and the IMPRESSUM_* fields
-docker compose up -d --build
-```
-
-> **Set `GITHUB_TOKEN`.** Without it the GitHub API allows only 60 requests/hour.
-> A classic token with `public_repo` scope raises this to 5000/hour. The cache
-> means few requests are made in practice, but the token avoids cold-start
-> throttling (and is needed now that issue/PR counts are fetched per repo).
-> README content is always fetched **without** the token, so GitHub itself
-> confirms a repository is still public before its README is published; those
-> requests count against the anonymous 60/hour limit, but each README is cached
-> for at least 24h. Private repositories are never listed.
-
-## Run the prebuilt image (GHCR)
+### Run the prebuilt image (GHCR)
 
 Every push to `main` that changes more than documentation, and every `v*.*.*`
-tag, publishes a multi-stage, distroless image to the GitHub Container Registry:
+tag, publishes `ghcr.io/arumes31/gitindex`. Tags: `main`, `vX.Y.Z` / `vX.Y`,
+and `sha-<commit>` for pinning.
 
-```
-ghcr.io/arumes31/gitindex
-```
+<details>
+<summary><code>docker run</code> and Compose examples</summary>
 
-Available tags: `main` (latest from the default branch), `vX.Y.Z` /
-`vX.Y` (releases), and `sha-<commit>` (immutable, for pinning). Docs-only
-commits do not get a `sha-<commit>` tag; pin the most recent commit that has
-one (listed under the repository's *Packages* page).
-
-### Option A — `docker run` (app + your own Redis)
+#### Option A — `docker run` (app + your own Redis)
 
 ```bash
 # Redis (or point REDIS_ADDR at an existing instance)
@@ -156,7 +124,7 @@ docker run -d --name gitindex \
   ghcr.io/arumes31/gitindex:main
 ```
 
-### Option B — Compose using the prebuilt image (no local build)
+#### Option B — Compose using the prebuilt image (no local build)
 
 Drop this into a `docker-compose.yml` to run the published image instead of
 building from source:
@@ -205,9 +173,9 @@ volumes:
 docker compose up -d
 ```
 
-## Local development (without Docker)
+</details>
 
-Needs Go 1.26.10+ (Docker image pins Go 1.27.3) and a local Redis:
+### Local development (without Docker)
 
 ```bash
 docker run -d -p 6379:6379 redis:7-alpine
@@ -219,21 +187,15 @@ export GITHUB_TOKEN=ghp_xxx   # optional but recommended
 go run .
 ```
 
-Useful commands:
+### Configuration
 
-```bash
-go test ./...        # run the test suite
-go vet ./...         # static checks
-go build ./...       # compile everything
-```
+All configuration is via environment variables, and every value has a default
+(see [`.env.example`](.env.example) and [`docker-compose.yml`](docker-compose.yml)).
 
-## Configuration
+<details>
+<summary>All environment variables</summary>
 
-All configuration is via environment variables. Every value has a default (see
-[`.env.example`](.env.example) and [`docker-compose.yml`](docker-compose.yml)),
-so you only set what you want to change.
-
-### App & GitHub source
+#### App & GitHub source
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -243,7 +205,7 @@ so you only set what you want to change.
 | `INCLUDE_FORKS` | `false` | Include forked repositories |
 | `INCLUDE_ARCHIVED` | `false` | Include archived repositories |
 
-### Cache TTLs (Go duration syntax, e.g. `24h`, `90m`)
+#### Cache TTLs (Go duration syntax, e.g. `24h`, `90m`)
 
 | Variable | Default | Floor | Description |
 |----------|---------|-------|-------------|
@@ -251,7 +213,7 @@ so you only set what you want to change.
 | `REPO_LIST_TTL` | `24h` | `1h` | Repo-list cache + background refresh cadence |
 | `IMAGE_TTL` | `24h` | `1h` | Proxied-image cache lifetime |
 
-### Redis
+#### Redis
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -259,7 +221,7 @@ so you only set what you want to change.
 | `REDIS_PASSWORD` | _(empty)_ | Redis password. Recommended; with Compose it also enables `requirepass` on the bundled Redis |
 | `REDIS_DB` | `0` | Redis database number |
 
-### Rate limiting & proxy
+#### Rate limiting & proxy
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -269,13 +231,13 @@ so you only set what you want to change.
 | `TRUST_PROXY` | `true` | Honor `CF-Connecting-IP` / `X-Forwarded-For` / `X-Real-IP` for the client IP, but only from `TRUSTED_PROXIES` |
 | `TRUSTED_PROXIES` | loopback + RFC1918 + `fc00::/7` | Comma-separated CIDRs/IPs whose forwarding headers are trusted. Requests from any other peer are keyed by their socket address. Add your CDN's ranges (e.g. Cloudflare) if it connects to the app directly |
 
-### Image proxy
+#### Image proxy
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `IMAGE_PROXY_SECRET` | _(random per start)_ | HMAC secret used to sign `/img` URLs. Set a long random value (e.g. `openssl rand -hex 32`) so proxy and `og:image` URLs stay valid across restarts and replicas |
 
-### SEO / site identity
+#### SEO / site identity
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -285,7 +247,7 @@ so you only set what you want to change.
 | `SITE_AUTHOR` | `arumes31` | Author shown in metadata |
 | `SITE_LOCALE` | `en_US` | OpenGraph locale |
 
-### Impressum (legal notice — required before publishing publicly)
+#### Impressum (legal notice — required before publishing publicly)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -295,7 +257,7 @@ so you only set what you want to change.
 | `IMPRESSUM_PHONE` | _(empty)_ | Contact phone |
 | `IMPRESSUM_EXTRA` | _(empty)_ | Free-form extra lines, `\|`-separated (e.g. VAT id) |
 
-### Compose-only knobs (bundled Redis + container)
+#### Compose-only knobs (bundled Redis + container)
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -309,7 +271,9 @@ so you only set what you want to change.
 | `REDIS_MAXMEMORY` | `256mb` | Redis memory cap |
 | `REDIS_MAXMEMORY_POLICY` | `allkeys-lru` | Redis eviction policy |
 
-## Going live — checklist for search engines
+</details>
+
+### Going live
 
 1. **Set `SITE_URL`** to the real public URL (e.g. `https://projects.example.com`).
    Canonicals, sitemap and OG tags depend on it.
@@ -322,23 +286,75 @@ so you only set what you want to change.
 5. Validate a repo page with Google's **Rich Results Test** (JSON-LD) and
    confirm `robots.txt` + sitemap are reachable.
 
+## Project Structure
+
+```text
+main.go, assets.go        bootstrap, embedded templates and static files, -healthcheck probe
+internal/config/          environment-based configuration
+internal/cache/           failure-tolerant Redis wrapper
+internal/github/          GitHub API client, caching, background refresh
+internal/render/          Markdown to sanitized, same-origin HTML
+internal/imageproxy/      signed, SSRF-guarded, caching image proxy
+internal/server/          routing, middleware (CSP, rate limit), handlers, SEO, JSON-LD
+web/templates/            html/template pages and partials
+web/static/               CSS, JS and favicon (embedded into the binary)
+assets/readme/            images used by this README
+.github/workflows/        CI, security scans, image publishing
+```
+
+## Key Features
+
+- **Live repository index.** All public repos of the user (paginated), with
+  stars, forks, open issues and open pull requests, plus client-side search.
+- **README mirroring.** Each repo gets `/repo/<name>` with its README rendered
+  from GitHub Flavored Markdown to sanitized HTML, a table of contents and an
+  image lightbox.
+- **No third-party requests.** No external CSS, JS, fonts or CDNs; README
+  images go through the same-origin image proxy.
+- **Redis cache.** Repo list, rendered READMEs (at least 24h) and proxied
+  images are cached; a stale repo list is kept for a week as outage fallback.
+- **SEO built in.** Titles, descriptions, canonical URLs, Open Graph and
+  Twitter cards, JSON-LD (`WebSite` / `SoftwareSourceCode`), `sitemap.xml` and
+  `robots.txt`.
+- **Impressum and Datenschutz pages**, filled from environment variables.
+
 ## Security
 
-- **Distroless, non-root image** — no shell, package manager, or extra binaries;
-  runs as `nonroot:nonroot`. The container healthcheck uses the binary's own
-  `-healthcheck` probe rather than `curl`.
-- **SSRF-guarded image proxy** — https-only, and resolved IPs are re-validated
-  **at dial-time** (loopback / private / link-local / CGNAT / NAT64 / reserved
-  ranges are rejected), closing the DNS-rebinding window. Proxy URLs are
-  HMAC-signed, so only images the site links to can be fetched. Only image
-  types are served, with a normalized `Content-Type` and a sandboxing CSP.
-- **Strict CSP** — `default-src 'none'` plus a per-request nonce; no third-party
-  origins are ever contacted by the browser.
-- **Per-IP rate limiting** and standard security headers on every response.
-- CI runs **gosec**, **govulncheck**, **golangci-lint**, and **Gitleaks** on
-  every push and pull request.
+There are no accounts, sessions, uploads or SQL database; the attack surface is
+the public pages, the image proxy and the content mirrored from GitHub.
 
-## Continuous integration
+- **Strict CSP.** `default-src 'none'`, scripts only with a per-request nonce,
+  `frame-ancestors 'none'`. Also sent: `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`,
+  `Cross-Origin-Opener-Policy`, and `Strict-Transport-Security` when `SITE_URL`
+  is `https://`.
+- **Sanitized READMEs.** Rendered HTML passes bluemonday; ids are prefixed,
+  site CSS classes cannot be reused, and only task-list checkboxes are allowed
+  as inputs.
+- **Image proxy.** https only; resolved IPs are validated at dial time
+  (private, loopback, link-local, CGNAT, NAT64 and reserved ranges are refused),
+  which closes the DNS-rebinding window. URLs are HMAC-signed, so only images
+  the site links to can be fetched. Only image types are served, at most
+  12 MiB, with a sandboxing CSP.
+- **Rate limiting.** Per client IP (IPv6 by /64). Forwarding headers are only
+  honored from `TRUSTED_PROXIES`.
+- **Container.** Distroless, non-root image; in the bundled Compose file the
+  app runs with a read-only root filesystem, all capabilities dropped and
+  `no-new-privileges`. Redis is only reachable on the internal network; set
+  `REDIS_PASSWORD` to require authentication.
+- **Known limitation.** `CF-Connecting-IP` is honored from any trusted proxy.
+  If your reverse proxy is not Cloudflare and passes that header through,
+  clients can pick their own rate-limit key; strip the header at the proxy.
+
+Please report vulnerabilities through
+[GitHub security advisories](https://github.com/arumes31/gitindex/security/advisories/new).
+
+## Development Workflow
+
+1. Create a branch from `main`; `main` only changes through pull requests.
+2. Use Conventional Commit subjects, e.g. `fix(security): ...`,
+   `build(deps): ...`, `ci(deps): ...`.
+3. Open a pull request. CI must be green before merging:
 
 | Workflow | Purpose |
 |----------|---------|
@@ -355,6 +371,55 @@ so you only set what you want to change.
 | [Gito Code Review](.github/workflows/gito-code-review.yml) | Automated pull request code reviews by Gito |
 | [OpenRabbit Reviewer](.github/workflows/openrabbit-reviewer.yml) | Automated pull request code reviews by OpenRabbit |
 | [Strix Penetration Test](.github/workflows/strix-penetration-test.yml) | Automated penetration testing on PRs and dispatch |
+
+Dependabot opens weekly, grouped update PRs for Go modules, GitHub Actions and
+the Docker base images. Pushing a `vX.Y.Z` tag drafts release notes and
+publishes the versioned container image.
+
+## Coding Standards
+
+- Format with `gofmt`; `golangci-lint` (v2, default linters) and `gosec` must
+  pass. A `#nosec` annotation needs a reason on the same line.
+- Keep packages small and under `internal/`; configuration comes only from
+  environment variables in `internal/config`.
+- Every outbound HTTP client has a timeout and every response body is read
+  through a size limit.
+- Cache errors are logged and never fatal. Log lines start with `[info]`,
+  `[warn]` or `[error]`, and user-controlled values are logged with `%q`.
+- Error pages show a generic message; details go to the log only.
+- Frontend: no external assets and no inline event handlers (`onclick=`); the
+  CSP blocks both. Inline `<script>` blocks need `nonce="{{.Nonce}}"`.
+- GitHub Actions are pinned to a commit SHA and declare minimal `permissions`.
+
+## Testing
+
+Tests use the standard `testing` and `net/http/httptest` packages and live next
+to the code as `*_test.go`, mostly table-driven. They need neither Redis nor
+network access.
+
+```bash
+go test -race ./...   # what CI runs
+go vet ./...
+
+# or without a local Go toolchain
+docker run --rm -v "$PWD:/src" -w /src golang:1.27.5 go test ./...
+```
+
+Security-relevant behavior (SSRF blocking, URL signing, sanitizing, client IP
+detection, rate limiting, security headers) should get a test with every change.
+
+## Contributing
+
+Issues and pull requests are welcome. Follow the
+[development workflow](#development-workflow) and
+[coding standards](#coding-standards) above. Good examples to copy from:
+
+- a hardened outbound fetch: [`internal/imageproxy/imageproxy.go`](internal/imageproxy/imageproxy.go)
+- middleware and its tests: [`internal/server/middleware.go`](internal/server/middleware.go),
+  [`internal/server/middleware_test.go`](internal/server/middleware_test.go)
+- a new setting: [`internal/config/config.go`](internal/config/config.go), then
+  [`docker-compose.yml`](docker-compose.yml), [`.env.example`](.env.example)
+  and the configuration tables in this README
 
 ## License
 

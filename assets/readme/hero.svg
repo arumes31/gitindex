@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">gitindex</title>
+  <desc id="hero-desc">Every public repository of a GitHub user, mirrored with its README on your own domain. Routes: repository index, README mirror, sitemap and a signed image proxy.</desc>
+  <style>
+    .hero-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .hero-mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    /* Everything is fully visible without animation; motion only replays the entrance. */
+    .hero-row { animation: hero-in 0.7s ease-out both; }
+    .hero-r1 { animation-delay: 0.3s; }
+    .hero-r2 { animation-delay: 0.6s; }
+    .hero-r3 { animation-delay: 0.9s; }
+    .hero-r4 { animation-delay: 1.2s; }
+    .hero-cursor { animation: hero-blink 1.1s steps(1) infinite; }
+    .hero-dot { animation: hero-pulse 2.4s ease-in-out infinite; }
+    @keyframes hero-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+    @keyframes hero-blink { 50% { opacity: 0; } }
+    @keyframes hero-pulse { 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-row, .hero-cursor, .hero-dot { animation: none; }
+    }
+  </style>
+  <defs>
+    <radialGradient id="hero-glow" cx="78%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#ff4b6e" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#ff4b6e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="360" rx="24" fill="#09070a"/>
+  <rect width="1200" height="360" rx="24" fill="url(#hero-glow)"/>
+  <rect x="1" y="1" width="1198" height="358" rx="23" fill="none" stroke="#ff4b6e" stroke-opacity="0.25" stroke-width="2"/>
+
+  <!-- Logo mark: the site favicon's index lines -->
+  <g fill="#ff4b6e">
+    <rect x="64" y="56" width="64" height="10" rx="5"/>
+    <rect x="64" y="79" width="48" height="10" rx="5"/>
+    <rect x="64" y="102" width="56" height="10" rx="5"/>
+  </g>
+  <circle class="hero-dot" cx="136" cy="107" r="6" fill="#d61c3f"/>
+
+  <text class="hero-sans" x="60" y="200" font-size="84" font-weight="800" fill="#f4eff5" letter-spacing="-2">gitindex</text>
+  <text class="hero-sans" x="64" y="244" font-size="26" fill="#bfaec2">Every public repo of a GitHub user,</text>
+  <text class="hero-sans" x="64" y="278" font-size="26" fill="#bfaec2">mirrored with its README on your domain.</text>
+
+  <g class="hero-sans" font-size="18" fill="#f4eff5">
+    <rect x="64" y="300" width="124" height="34" rx="17" fill="#24191f" stroke="#ff4b6e" stroke-opacity="0.35"/>
+    <text x="126" y="323" text-anchor="middle">Go + Redis</text>
+    <rect x="200" y="300" width="118" height="34" rx="17" fill="#24191f" stroke="#ff4b6e" stroke-opacity="0.35"/>
+    <text x="259" y="323" text-anchor="middle">strict CSP</text>
+    <rect x="330" y="300" width="264" height="34" rx="17" fill="#24191f" stroke="#ff4b6e" stroke-opacity="0.35"/>
+    <text x="462" y="323" text-anchor="middle">zero third-party requests</text>
+  </g>
+
+  <!-- Browser card listing the real routes -->
+  <rect x="682" y="44" width="462" height="272" rx="16" fill="#161118" stroke="#ff4b6e" stroke-opacity="0.3"/>
+  <circle cx="710" cy="72" r="6" fill="#d61c3f"/>
+  <circle cx="730" cy="72" r="6" fill="#7c1822"/>
+  <circle cx="750" cy="72" r="6" fill="#381217"/>
+  <rect x="776" y="56" width="344" height="32" rx="16" fill="#09070a"/>
+  <text class="hero-mono" x="794" y="78" font-size="18" fill="#bfaec2">your-domain/repo/…</text>
+  <rect class="hero-cursor" x="996" y="63" width="9" height="19" fill="#ff4b6e"/>
+  <line x1="682" y1="102" x2="1144" y2="102" stroke="#ff4b6e" stroke-opacity="0.2"/>
+
+  <g class="hero-row hero-r1">
+    <text class="hero-mono" x="710" y="144" font-size="20" fill="#ff4b6e">/</text>
+    <text class="hero-sans" x="1118" y="144" font-size="18" fill="#bfaec2" text-anchor="end">repository index</text>
+  </g>
+  <g class="hero-row hero-r2">
+    <text class="hero-mono" x="710" y="192" font-size="20" fill="#ff4b6e">/repo/{name}</text>
+    <text class="hero-sans" x="1118" y="192" font-size="18" fill="#bfaec2" text-anchor="end">sanitized README mirror</text>
+  </g>
+  <g class="hero-row hero-r3">
+    <text class="hero-mono" x="710" y="240" font-size="20" fill="#ff4b6e">/sitemap.xml</text>
+    <text class="hero-sans" x="1118" y="240" font-size="18" fill="#bfaec2" text-anchor="end">SEO, JSON-LD, Open Graph</text>
+  </g>
+  <g class="hero-row hero-r4">
+    <text class="hero-mono" x="710" y="288" font-size="20" fill="#ff4b6e">/img?u=…&amp;s=…</text>
+    <text class="hero-sans" x="1118" y="288" font-size="18" fill="#bfaec2" text-anchor="end">signed image proxy</text>
+  </g>
+</svg>
