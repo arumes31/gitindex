@@ -33,7 +33,9 @@ func buildPolicy() *bluemonday.Policy {
 	// Only syntax-highlighting hints; README HTML must not reuse site classes.
 	p.AllowAttrs("class").Matching(regexp.MustCompile(`^language-[\w-]+$`)).OnElements("code")
 	p.AllowElements("details", "summary", "del", "ins", "sup", "sub", "kbd")
-	p.AllowAttrs("type", "checked", "disabled").OnElements("input")
+	// Task-list checkboxes only: a README must not render text/password fields.
+	p.AllowAttrs("type").Matching(regexp.MustCompile(`^checkbox$`)).OnElements("input")
+	p.AllowAttrs("checked", "disabled").OnElements("input")
 	p.RequireNoFollowOnLinks(true)
 	p.AddTargetBlankToFullyQualifiedLinks(true)
 	// Our proxied image src and resolved links are root-relative ("/img?...").

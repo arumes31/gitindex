@@ -101,6 +101,5 @@ func (s *Server) serverError(w http.ResponseWriter, r *http.Request, err error) 
 	d.Title = "Error · " + s.cfg.SiteName
 	d.Description = "Something went wrong."
 	d.NoIndex = true
-	d.Message = err.Error()
 	s.render(w, http.StatusInternalServerError, "error.html", d)
 }

@@ -52,3 +52,14 @@ func TestReadmeHTMLRestrictsClassAndID(t *testing.T) {
 		}
 	}
 }
+
+// Only task-list checkboxes survive; a README must not render other inputs.
+func TestReadmeHTMLAllowsOnlyCheckboxInputs(t *testing.T) {
+	out := ReadmeHTML("- [x] done\n\n<input type=\"password\" disabled>\n", "u", "r", "main")
+	if strings.Contains(out, "password") {
+		t.Errorf("non-checkbox input type survived:\n%s", out)
+	}
+	if !strings.Contains(out, `type="checkbox"`) {
+		t.Errorf("task-list checkbox missing:\n%s", out)
+	}
+}
