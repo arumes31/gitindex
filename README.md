@@ -59,7 +59,9 @@ flowchart LR
 - A background job refreshes the repository list. Pages are served from Redis;
   if Redis is down the app keeps working and refetches from GitHub.
 - READMEs are fetched without the token, so GitHub itself confirms a repository
-  is still public before its README is published.
+  is public when its README is fetched. That happens on a cache miss: a README
+  already in the cache is still served after its repository turns private,
+  until the entry expires (`README_TTL`, 24h by default and at minimum).
 
 ### Routes
 
@@ -91,19 +93,19 @@ Redis cache with working defaults:
 ```bash
 git clone https://github.com/arumes31/gitindex.git
 cd gitindex
-cp .env.example .env   # optional: set GITHUB_TOKEN, SITE_URL, IMPRESSUM_*
+cp .env.example .env   # pins the host port to 6541; set GITHUB_TOKEN, SITE_URL, IMPRESSUM_*
 docker compose up -d --build
 ```
 
-Compose publishes a random host port unless `APP_PORT=6541` is set (the example
-`.env` sets it). Then open <http://localhost:6541>; the health probe is
-`/healthz`.
+Open <http://localhost:6541>; the health probe is `/healthz`. Without a `.env`
+(or `APP_PORT`), Compose publishes a random host port; print it with
+`docker compose port app 6541`.
 
 ### Run the prebuilt image (GHCR)
 
 Every push to `main` that changes more than documentation, and every `v*.*.*`
-tag, publishes `ghcr.io/arumes31/gitindex`. Tags: `main`, `vX.Y.Z` / `vX.Y`,
-and `sha-<commit>` for pinning.
+tag, publishes `ghcr.io/arumes31/gitindex`. Image tags: `main`, `X.Y.Z` / `X.Y`
+(from Git tag `vX.Y.Z`, without the `v`), and `sha-<commit>` for pinning.
 
 <details>
 <summary><code>docker run</code> and Compose examples</summary>
