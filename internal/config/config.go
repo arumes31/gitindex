@@ -35,6 +35,9 @@ type Config struct {
 	RateLimitWindow   time.Duration
 	RateLimitRequests int
 	TrustProxy        bool
+	// Honor CF-Connecting-IP. Only safe when Cloudflare fronts every request,
+	// since other proxies forward a client-sent copy unchanged.
+	TrustCFConnectingIP bool
 	// Forwarding headers are only honored when the direct peer is in one of
 	// these ranges, so clients cannot spoof their IP by sending them.
 	TrustedProxies []netip.Prefix
@@ -140,11 +143,12 @@ func Load() Config {
 		RedisPassword: env("REDIS_PASSWORD", ""),
 		RedisDB:       envInt("REDIS_DB", 0),
 
-		RateLimitEnabled:  envBool("RATE_LIMIT_ENABLED", true),
-		RateLimitWindow:   envDuration("RATE_LIMIT_WINDOW", time.Minute, time.Second),
-		RateLimitRequests: envInt("RATE_LIMIT_REQUESTS", 120),
-		TrustProxy:        envBool("TRUST_PROXY", true),
-		TrustedProxies:    parsePrefixes(env("TRUSTED_PROXIES", defaultTrustedProxies)),
+		RateLimitEnabled:    envBool("RATE_LIMIT_ENABLED", true),
+		RateLimitWindow:     envDuration("RATE_LIMIT_WINDOW", time.Minute, time.Second),
+		RateLimitRequests:   envInt("RATE_LIMIT_REQUESTS", 120),
+		TrustProxy:          envBool("TRUST_PROXY", true),
+		TrustCFConnectingIP: envBool("TRUST_CF_CONNECTING_IP", false),
+		TrustedProxies:      parsePrefixes(env("TRUSTED_PROXIES", defaultTrustedProxies)),
 
 		ImageProxySecret: env("IMAGE_PROXY_SECRET", ""),
 

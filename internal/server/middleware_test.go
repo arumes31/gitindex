@@ -25,21 +25,25 @@ func TestClientIPProxyHeaders(t *testing.T) {
 	r.Header.Set("X-Forwarded-For", "198.51.100.20, 10.0.0.20")
 	r.Header.Set("X-Real-IP", "192.0.2.30")
 
-	if got := clientIP(r, true, testTrusted); got != "203.0.113.10" {
+	if got := clientIP(r, true, true, testTrusted); got != "203.0.113.10" {
 		t.Fatalf("clientIP with CF header = %q, want 203.0.113.10", got)
 	}
 
+	if got := clientIP(r, true, false, testTrusted); got != "198.51.100.20" {
+		t.Fatalf("clientIP with CF header but trustCF=false = %q, want 198.51.100.20", got)
+	}
+
 	r.Header.Del("CF-Connecting-IP")
-	if got := clientIP(r, true, testTrusted); got != "198.51.100.20" {
+	if got := clientIP(r, true, true, testTrusted); got != "198.51.100.20" {
 		t.Fatalf("clientIP with X-Forwarded-For = %q, want 198.51.100.20", got)
 	}
 
 	r.Header.Del("X-Forwarded-For")
-	if got := clientIP(r, true, testTrusted); got != "192.0.2.30" {
+	if got := clientIP(r, true, true, testTrusted); got != "192.0.2.30" {
 		t.Fatalf("clientIP with X-Real-IP = %q, want 192.0.2.30", got)
 	}
 
-	if got := clientIP(r, false, testTrusted); got != "10.0.0.10" {
+	if got := clientIP(r, false, true, testTrusted); got != "10.0.0.10" {
 		t.Fatalf("clientIP with trustProxy=false = %q, want 10.0.0.10", got)
 	}
 }
@@ -52,7 +56,7 @@ func TestClientIPIgnoresHeadersFromUntrustedPeer(t *testing.T) {
 	r.Header.Set("X-Forwarded-For", "203.0.113.11")
 	r.Header.Set("X-Real-IP", "203.0.113.12")
 
-	if got := clientIP(r, true, testTrusted); got != "198.51.100.99" {
+	if got := clientIP(r, true, true, testTrusted); got != "198.51.100.99" {
 		t.Fatalf("clientIP from untrusted peer = %q, want 198.51.100.99", got)
 	}
 }
@@ -63,7 +67,7 @@ func TestClientIPRightmostUntrustedXFF(t *testing.T) {
 	r.RemoteAddr = "10.0.0.10:45678"
 	r.Header.Set("X-Forwarded-For", "1.2.3.4, 198.51.100.20, 10.0.0.20")
 
-	if got := clientIP(r, true, testTrusted); got != "198.51.100.20" {
+	if got := clientIP(r, true, true, testTrusted); got != "198.51.100.20" {
 		t.Fatalf("clientIP = %q, want 198.51.100.20", got)
 	}
 }
@@ -138,11 +142,12 @@ func TestRateLimiterAllowsAndDenies(t *testing.T) {
 func TestRateLimitMiddlewareReturns429(t *testing.T) {
 	s := &Server{
 		cfg: config.Config{
-			RateLimitEnabled:  true,
-			RateLimitWindow:   time.Minute,
-			RateLimitRequests: 1,
-			TrustProxy:        true,
-			TrustedProxies:    testTrusted,
+			RateLimitEnabled:    true,
+			RateLimitWindow:     time.Minute,
+			RateLimitRequests:   1,
+			TrustProxy:          true,
+			TrustCFConnectingIP: true,
+			TrustedProxies:      testTrusted,
 		},
 		limiter: newRateLimiter(time.Minute, 1),
 	}
