@@ -165,7 +165,7 @@ func proxify(abs string) string {
 
 func hasCheckboxType(n *html.Node) bool {
 	for _, a := range n.Attr {
-		if a.Key == "type" {
+		if a.Namespace == "" && a.Key == "type" { // not xlink:type
 			return strings.EqualFold(a.Val, "checkbox")
 		}
 	}

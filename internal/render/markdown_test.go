@@ -55,7 +55,7 @@ func TestReadmeHTMLRestrictsClassAndID(t *testing.T) {
 
 // Only task-list checkboxes survive; a README must not render other inputs.
 func TestReadmeHTMLAllowsOnlyCheckboxInputs(t *testing.T) {
-	out := ReadmeHTML("- [x] done\n\n<input type=\"password\" disabled>\n\n<input checked>\n\n<input type=\"CHECKBOX\">\n", "u", "r", "main")
+	out := ReadmeHTML("- [x] done\n\n<input type=\"password\" disabled>\n\n<input checked>\n\n<input type=\"CHECKBOX\">\n\n<svg><input xlink:type=\"checkbox\" checked></svg>\n", "u", "r", "main")
 	if got := strings.Count(out, "<input"); got != 2 {
 		t.Errorf("got %d inputs, want the 2 checkboxes:\n%s", got, out)
 	}

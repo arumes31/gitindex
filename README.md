@@ -284,7 +284,8 @@ All configuration is via environment variables, and every value has a default
    `TRUST_PROXY=true` so client IPs are read from `X-Forwarded-For`. Make sure
    the proxy's address is covered by `TRUSTED_PROXIES`.
 4. Submit `https://<your-domain>/sitemap.xml` in **Google Search Console**.
-   (Bing receives an automatic one-time ping on startup.)
+   (Bing receives one automatic ping, sent the first time `/sitemap.xml` is
+   requested after a start.)
 5. Validate a repo page with Google's **Rich Results Test** (JSON-LD) and
    confirm `robots.txt` + sitemap are reachable.
 

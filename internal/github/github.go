@@ -383,7 +383,7 @@ func (c *Client) openPRCount(ctx context.Context, repo string) (int, error) {
 	}
 	// No pagination: at most one item on this page.
 	var arr []struct{}
-	if err := json.NewDecoder(resp.Body).Decode(&arr); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&arr); err != nil {
 		return 0, err
 	}
 	return len(arr), nil
