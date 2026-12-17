@@ -41,7 +41,7 @@ jobs:
           cache: true
 
       - name: Run Gosec
-        uses: securego/gosec@244f1f6f4d1d0d14f89e79a73dab1219eabb5228 # master 2026-11-13; action runs the gosec 2.30.0 image
+        uses: securego/gosec@6c70f4080af78ff259d58e42f1793c3db67900a3 # master 2026-11-13; action runs the gosec 2.30.0 image
         env:
           # The gosec image bundles an older Go with GOTOOLCHAIN=local; allow it
           # to fetch the toolchain go.mod requires.
