@@ -375,9 +375,6 @@ Please report vulnerabilities through
 | [CodeQL](../.github/workflows/codeql.yml) | GitHub security analysis |
 | [Dependency Review](../.github/workflows/dependency-review.yml) | Pull request dependency security review |
 | [Release](../.github/workflows/release.yml) | Automated GitHub release packaging |
-| [Gito Code Review](../.github/workflows/gito-code-review.yml) | Automated pull request code reviews by Gito |
-| [OpenRabbit Reviewer](../.github/workflows/openrabbit-reviewer.yml) | Automated pull request code reviews by OpenRabbit |
-| [Strix Penetration Test](../.github/workflows/strix-penetration-test.yml) | Automated penetration testing on PRs and dispatch |
 
 Dependabot opens weekly, grouped update PRs for Go modules, GitHub Actions and
 the Docker base images. Pushing a `vX.Y.Z` tag drafts release notes and
