@@ -30,4 +30,4 @@ look are the image proxy, the README sanitizer and the client IP detection. Do n
 the live example site; run your own copy.
 
 The [security model](guides/operations-guide.md#security) describes the existing protections and
-one known limitation.
+the known limitations.

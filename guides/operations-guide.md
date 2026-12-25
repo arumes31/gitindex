@@ -30,7 +30,7 @@ Exact library versions are in [`go.mod`](../go.mod).
 | Cache | [Redis](https://redis.io/) 7 through [go-redis](https://github.com/redis/go-redis) |
 | HTML parsing | `golang.org/x/net/html` |
 | Frontend | Server-rendered templates, one CSS file, vanilla JS; no framework, no CDN |
-| Runtime image | `gcr.io/distroless/static-debian12:nonroot` (multi-stage build, pinned by digest) |
+| Runtime image | `gcr.io/distroless/static-debian13:nonroot` (multi-stage build, pinned by digest) |
 | Deployment | Docker Compose (app and Redis), image published to GHCR |
 
 ## Project Architecture
@@ -47,12 +47,11 @@ flowchart LR
 - The browser only ever talks to gitindex. README images are fetched by the
   server and re-served from `/img`, so a strict `Content-Security-Policy`
   (`default-src 'none'`) can forbid every third-party origin.
-- A background job refreshes the repository list. Pages are served from Redis;
-  if Redis is down the app keeps working and refetches from GitHub.
+- A background job refreshes the repository list. Pages are served from Redis,
+  so a Redis outage makes the site very slow; see
+  [known limitations](#known-limitations).
 - READMEs are fetched without the token, so GitHub itself confirms a repository
-  is public when its README is fetched. That happens on a cache miss: a README
-  already in the cache is still served after its repository turns private,
-  until the entry expires (`README_TTL`, 24h by default and at minimum).
+  is public when its README is fetched.
 
 ### Routes
 
@@ -71,7 +70,7 @@ flowchart LR
 ## Local development (without Docker)
 
 ```bash
-docker run -d -p 6379:6379 redis:7-alpine
+docker run -d -p 127.0.0.1:6379:6379 redis:7-alpine
 
 export REDIS_ADDR=localhost:6379
 export SITE_URL=http://localhost:6541
@@ -107,7 +106,7 @@ All configuration is via environment variables, and every value has a default
 |----------|---------|-------------|
 | `PORT` | `6541` | Port the app listens on |
 | `GITHUB_USER` | `arumes31` | GitHub user whose public repos are listed |
-| `GITHUB_TOKEN` | _(empty)_ | Classic token, no scopes needed (only public data is read); raises the API limit from 60 to 5000 requests per hour |
+| `GITHUB_TOKEN` | _(empty)_ | Raises the API limit from 60 to 5000 requests per hour; see [GitHub token](#github-token) |
 | `INCLUDE_FORKS` | `false` | Include forked repositories |
 | `INCLUDE_ARCHIVED` | `false` | Include archived repositories |
 
@@ -178,6 +177,12 @@ All configuration is via environment variables, and every value has a default
 | `REDIS_MAXMEMORY_POLICY` | `allkeys-lru` | Redis eviction policy |
 
 </details>
+
+### GitHub token
+
+The app only reads public data. Use a classic token without any scopes, or a
+fine-grained token with read-only access to public repositories. Replace an older token
+that has `public_repo` or `repo`: those scopes also allow writing to your repositories.
 
 ## Going live
 
@@ -250,9 +255,22 @@ the public pages, the image proxy and the content mirrored from GitHub.
   app runs with a read-only root filesystem, all capabilities dropped and
   `no-new-privileges`. Redis is only reachable on the internal network; set
   `REDIS_PASSWORD` to require authentication.
-- **Known limitation.** `CF-Connecting-IP` is honored from any trusted proxy.
+### Known limitations
+
+- **Client IP.** `CF-Connecting-IP` is honored from any trusted proxy.
   If your reverse proxy is not Cloudflare and passes that header through,
   clients can pick their own rate-limit key; strip the header at the proxy.
+- **Redis outage.** Without Redis, a page takes about 4 seconds if the connection is
+  refused, and may not answer within 45 seconds if the Redis host is gone. `/healthz`
+  does not check Redis, so monitor Redis separately.
+- **Private or deleted repositories.** Name, description and README can stay public for
+  up to 24 hours by default (`REPO_LIST_TTL`, `README_TTL`), and the list for up to
+  7 days if refreshes keep failing. To remove a repository at once, purge the cache with
+  its lowercase name in place of `NAME`:
+
+  ```bash
+  docker compose exec redis sh -c '[ -z "$REDIS_PASSWORD" ] || export REDISCLI_AUTH="$REDIS_PASSWORD"; redis-cli del repos:all:v2 repos:all:v2:stale readme:html:v4:NAME'
+  ```
 
 Report vulnerabilities as described in [SECURITY.md](../SECURITY.md).
 

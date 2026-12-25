@@ -17,7 +17,7 @@ commit in June 2026.
   notice and privacy pages.
 - Open pull request counts for each repository ([#1]).
 - `TRUSTED_PROXIES`, `IMAGE_PROXY_SECRET` and `APP_BIND` settings ([#37]).
-- Container images for `linux/arm64`, and the `edge` tag for builds of `main`.
+- Container images for `linux/arm64` with build provenance, and the `edge` tag for builds of `main`.
 - Contribution guide, code of conduct, security policy, and issue and pull request templates.
 
 ### Changed

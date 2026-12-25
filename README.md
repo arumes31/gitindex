@@ -8,7 +8,6 @@
 **Put every public GitHub repo on your own domain, READMEs included.**
 
 [Live example](https://gitindex.reitetschlaeger.com/) ·
-[Quick start](#quick-start) ·
 [Guide](guides/operations-guide.md) ·
 [Changelog](CHANGELOG.md) ·
 [Issues](https://github.com/arumes31/gitindex/issues)
@@ -21,9 +20,10 @@
 
 </div>
 
-gitindex is a small Go web app. It lists the public repositories of one GitHub
-user and gives each one a page with its README, so search engines can index your
-projects under your domain.
+gitindex is a small Go web app. Every public repository of one GitHub user gets its
+own page with the README, so search engines can index your projects.
+
+![Searching the repository list and opening a mirrored README](.github/assets/demo.webp)
 
 <details>
 <summary>Table of contents</summary>
@@ -54,7 +54,7 @@ projects under your domain.
 | **README mirror** | Sanitized GitHub Flavored Markdown with a table of contents |
 | **SEO ready** | Canonical URLs, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt` |
 | **Image proxy** | README images load from your domain through signed URLs |
-| **Redis cache** | Cached pages stay up when GitHub is down; without Redis the app still runs |
+| **Redis cache** | Cached pages stay up when GitHub is down |
 | **Strict CSP** | No third-party scripts, fonts or CDNs |
 
 It also serves legal notice and privacy pages (`/impressum`, `/datenschutz`).
@@ -72,7 +72,7 @@ only ever talk to your domain.
 
 ## Quick start
 
-You need Docker with Compose.
+You need Docker with Compose 2.24 or newer.
 
 ```bash
 git clone https://github.com/arumes31/gitindex.git && cd gitindex
@@ -98,9 +98,12 @@ services:
     ports:
       - "6541:6541"
     environment:
-      GITHUB_USER: arumes31            # your GitHub user name
-      GITHUB_TOKEN: ${GITHUB_TOKEN:-} # optional, raises the API limit
-      SITE_URL: http://localhost:6541 # your public URL once it is online
+      # Your GitHub user name
+      GITHUB_USER: arumes31
+      # Optional, raises the API limit
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      # Your public URL once it is online
+      SITE_URL: http://localhost:6541
     depends_on:
       - redis
 
@@ -108,7 +111,8 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     volumes:
-      - redis-data:/data              # cache only, safe to delete
+      # Cache only, safe to delete
+      - redis-data:/data
 
 volumes:
   redis-data:
@@ -118,8 +122,9 @@ volumes:
 docker compose up -d
 ```
 
-The [`docker-compose.yml`](docker-compose.yml) in this repository adds health
-checks, a read-only file system and a memory limit for Redis.
+The [`docker-compose.yml`](docker-compose.yml) in this repository also waits for Redis,
+makes the app file system read-only and limits Redis memory. In a clone,
+`docker compose up -d --build` builds the image yourself.
 
 **Plain `docker run`:**
 
@@ -139,8 +144,12 @@ docker run -d --name gitindex --network gitindex -p 6541:6541 \
 
 Images are built for `linux/amd64` and `linux/arm64`.
 
-**Update:** `docker compose pull && docker compose up -d`. Back up your `.env`
-first. Redis holds only a cache, so it needs no backup.
+To update, back up your `.env`, then run the command below. Redis is only a cache and
+needs no backup.
+
+```bash
+docker compose pull && docker compose up -d
+```
 
 <details>
 <summary>Troubleshooting</summary>
@@ -159,21 +168,12 @@ first. Redis holds only a cache, so it needs no backup.
 </details>
 
 <details>
-<summary><b>Build the image yourself</b></summary>
-
-```bash
-docker compose up -d --build
-```
-
-</details>
-
-<details>
 <summary><b>From source with Go</b></summary>
 
 Needs Go 1.27.5 or newer and a Redis instance.
 
 ```bash
-docker run -d -p 6379:6379 redis:7-alpine
+docker run -d -p 127.0.0.1:6379:6379 redis:7-alpine
 REDIS_ADDR=localhost:6379 go run .
 ```
 
@@ -181,21 +181,24 @@ REDIS_ADDR=localhost:6379 go run .
 
 ## Configuration
 
-Settings are environment variables, and all have defaults. These matter most:
+Settings are environment variables. The defaults work, but show the repositories of `arumes31`.
+"Online" means: set it before you publish the site.
 
 | Variable | Default | Required | Description |
 |----------|---------|----------|-------------|
-| `GITHUB_USER` | `arumes31` | For your repos | GitHub user to list |
-| `GITHUB_TOKEN` | empty | Recommended | Classic token, no scopes needed; 5000 instead of 60 API requests per hour |
-| `SITE_URL` | `http://localhost:6541` | When public | Base URL for canonicals and the sitemap |
-| `SITE_NAME` | `arumes31 · Open Source Projects` | No | Site title |
-| `SITE_AUTHOR` | `arumes31` | No | Author shown on pages |
-| `IMPRESSUM_NAME`, `IMPRESSUM_EMAIL` | empty | When public | Contact on the legal notice page |
-| `INCLUDE_FORKS`, `INCLUDE_ARCHIVED` | `false` | No | Also list forks or archived repos |
+| `GITHUB_USER` | `arumes31` | Yes | User to list |
+| `SITE_URL` | `http://localhost:6541` | Online | Public base URL |
+| `IMPRESSUM_NAME` | empty | Online | Legal notice name |
+| `IMPRESSUM_EMAIL` | empty | Online | Legal notice contact |
+| `GITHUB_TOKEN` | empty | No | 5000 instead of 60 API requests per hour; use a [read-only token](guides/operations-guide.md#github-token) |
+| `IMAGE_PROXY_SECRET` | random | No | Keeps image URLs stable across restarts |
+| `REDIS_PASSWORD` | empty | No | Redis password |
 | `REDIS_ADDR` | `redis:6379` | No | Redis address |
-| `REDIS_PASSWORD` | empty | Recommended | Redis password |
-| `IMAGE_PROXY_SECRET` | random per start | Recommended | Keeps image URLs stable across restarts |
-| `TRUSTED_PROXIES` | private ranges | Behind a CDN | Proxies whose client IP headers are trusted |
+| `INCLUDE_FORKS` | `false` | No | Also list forks |
+| `INCLUDE_ARCHIVED` | `false` | No | Also list archived repos |
+| `SITE_NAME` | `arumes31 · …` | No | Site title |
+| `SITE_AUTHOR` | `arumes31` | No | Author name |
+| `TRUSTED_PROXIES` | private ranges | No | Proxies whose client IP headers count |
 | `PORT` | `6541` | No | Port the app listens on |
 
 [All variables](guides/operations-guide.md#configuration) are in the guide. Read
@@ -204,7 +207,6 @@ Settings are environment variables, and all have defaults. These matter most:
 ## Documentation
 
 - [Architecture and routes](guides/operations-guide.md#project-architecture)
-- [Configuration reference](guides/operations-guide.md#configuration)
 - [Going live](guides/operations-guide.md#going-live)
 - [Security model](guides/operations-guide.md#security)
 - [Local development](guides/operations-guide.md#local-development-without-docker)
@@ -243,5 +245,5 @@ pick a [good first issue][good-first-issue] or open your own.
 [go]: https://go.dev/
 [ci]: https://github.com/arumes31/gitindex/actions/workflows/go.yml
 [ghcr]: https://github.com/arumes31/gitindex/pkgs/container/gitindex
-[stars]: https://github.com/arumes31/gitindex/stargazers
+[stars]: https://github.com/arumes31/gitindex
 [good-first-issue]: https://github.com/arumes31/gitindex/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
