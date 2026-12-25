@@ -144,11 +144,12 @@ docker run -d --name gitindex --network gitindex -p 6541:6541 \
 
 Images are built for `linux/amd64` and `linux/arm64`.
 
-To update, back up your `.env`, then run the command below. Redis is only a cache and
+To update, back up your `.env`, then run the commands below. Redis is only a cache and
 needs no backup.
 
 ```bash
-docker compose pull && docker compose up -d
+docker compose pull
+docker compose up -d
 ```
 
 <details>
