@@ -20,7 +20,6 @@ import (
 type Server struct {
 	cfg      config.Config
 	gh       *github.Client
-	cache    *cache.Cache
 	limiter  *rateLimiter
 	images   *imageproxy.Handler
 	tpl      *template.Template
@@ -40,7 +39,6 @@ func New(cfg config.Config, gh *github.Client, c *cache.Cache, tpl *template.Tem
 	return &Server{
 		cfg:      cfg,
 		gh:       gh,
-		cache:    c,
 		limiter:  newRateLimiter(cfg.RateLimitWindow, cfg.RateLimitRequests),
 		images:   imageproxy.New(c, cfg.ImageTTL, key),
 		tpl:      tpl,
