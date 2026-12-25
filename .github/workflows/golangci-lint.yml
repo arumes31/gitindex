@@ -38,13 +38,13 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: true
+          # Hashing this file gives the job its own cache. The default key is shared,
+          # and whichever job saves first leaves the others without build results.
+          cache-dependency-path: |
+            go.sum
+            .github/workflows/golangci-lint.yml
 
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.14.0
-          # Build golangci-lint from source with the Go above (1.26.5) so its
-          # build version is >= the module's targeted Go version. The prebuilt
-          # binaries are compiled with an older Go and would be rejected.
-          install-mode: goinstall

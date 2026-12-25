@@ -38,7 +38,11 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: true
+          # Hashing this file gives the job its own cache. The default key is shared,
+          # and whichever job saves first leaves the others without build results.
+          cache-dependency-path: |
+            go.sum
+            .github/workflows/go.yml
 
       - name: Verify dependencies
         run: go mod verify
