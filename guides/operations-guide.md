@@ -255,6 +255,7 @@ the public pages, the image proxy and the content mirrored from GitHub.
   app runs with a read-only root filesystem, all capabilities dropped and
   `no-new-privileges`. Redis is only reachable on the internal network; set
   `REDIS_PASSWORD` to require authentication.
+
 ### Known limitations
 
 - **Client IP.** `CF-Connecting-IP` is honored from any trusted proxy.

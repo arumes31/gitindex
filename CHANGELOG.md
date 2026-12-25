@@ -38,6 +38,7 @@ commit in June 2026.
 - The avatar in the header loads again, and the button on the 404 page works ([#66]).
 - Images over 12 MiB are rejected instead of cached as a truncated copy ([#66]).
 - Re-running the release workflow keeps edited release notes ([#67]).
+- Long repository descriptions are no longer cut inside a multi-byte character.
 
 ### Security
 
@@ -48,6 +49,9 @@ commit in June 2026.
   repositories ([#44]).
 - Client IP headers are only trusted from `TRUSTED_PROXIES` ([#37]).
 - Rate limits count IPv6 clients by /64 network ([#62]).
+- All `X-Forwarded-For` header lines are read, so clients behind a proxy that adds its own
+  line can no longer choose their rate-limit key.
+- Requests that arrive at the same moment can no longer slip past the rate limit.
 - READMEs may only contain checkbox inputs, and cannot reuse site styles or ids
   ([#37], [#66]).
 - HTTPS sites send `Strict-Transport-Security`, and all pages send
