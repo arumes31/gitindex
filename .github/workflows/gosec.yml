@@ -30,18 +30,18 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.5'
+          go-version-file: go.mod
           cache: true
 
       - name: Run Gosec
-        uses: securego/gosec@6c70f4080af78ff259d58e42f1793c3db67900a3 # master 2026-11-13; action runs the gosec 2.30.0 image
+        uses: securego/gosec@3e309094c05c469c5b2b2c6c07a8514f24a639f0 # v2.31.0
         env:
           # The gosec image bundles an older Go with GOTOOLCHAIN=local; allow it
           # to fetch the toolchain go.mod requires.
