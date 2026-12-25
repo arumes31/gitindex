@@ -44,11 +44,12 @@ func newRateLimiter(window time.Duration, limit int) *rateLimiter {
 }
 
 func (l *rateLimiter) allow(ip string) (bool, time.Duration) {
-	now := time.Now()
-	cutoff := now.Add(-l.window)
-
 	l.mu.Lock()
 	defer l.mu.Unlock()
+
+	// Read the clock under the lock: visits must stay in time order.
+	now := time.Now()
+	cutoff := now.Add(-l.window)
 
 	if now.Sub(l.lastSweep) >= l.window {
 		l.sweep(cutoff)

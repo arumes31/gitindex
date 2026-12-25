@@ -236,3 +236,24 @@ func TestBaseSignsAvatar(t *testing.T) {
 		t.Fatalf("OGImage = %q, want site URL + avatar", d.OGImage)
 	}
 }
+
+// sweep and Retry-After rely on visits being in time order, also when a
+// request had to wait for the lock while another one was admitted.
+func TestRateLimiterKeepsVisitsInOrder(t *testing.T) {
+	limiter := newRateLimiter(time.Minute, 5)
+	limiter.mu.Lock()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		limiter.allow("203.0.113.1")
+	}()
+	time.Sleep(50 * time.Millisecond) // let allow reach the lock
+	limiter.visits["203.0.113.1"] = []time.Time{time.Now()}
+	limiter.mu.Unlock()
+	<-done
+
+	visits := limiter.visits["203.0.113.1"]
+	if len(visits) != 2 || visits[1].Before(visits[0]) {
+		t.Fatalf("visits out of order: %v", visits)
+	}
+}
