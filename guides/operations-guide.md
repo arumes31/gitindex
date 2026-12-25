@@ -266,12 +266,18 @@ the public pages, the image proxy and the content mirrored from GitHub.
   does not check Redis, so monitor Redis separately.
 - **Private or deleted repositories.** Name, description and README can stay public for
   up to 24 hours by default (`REPO_LIST_TTL`, `README_TTL`), and the list for up to
-  7 days if refreshes keep failing. To remove a repository at once, purge the cache with
-  its lowercase name in place of `NAME`:
+  7 days if refreshes keep failing. To remove a repository sooner, make it private or
+  delete it on GitHub, then purge the cache while the app is stopped, with the lowercase
+  repository name in place of `NAME`:
 
   ```bash
+  docker compose stop app
   docker compose exec redis sh -c '[ -z "$REDIS_PASSWORD" ] || export REDISCLI_AUTH="$REDIS_PASSWORD"; redis-cli del repos:all:v2 repos:all:v2:stale readme:html:v4:NAME'
+  docker compose start app
   ```
+
+  With your own Redis server or another `REDIS_DB`, delete the same keys there instead.
+  Browsers can keep a page for 5 minutes, and caches can keep the sitemap for an hour.
 
 Report vulnerabilities as described in [SECURITY.md](../SECURITY.md).
 

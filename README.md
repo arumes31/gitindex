@@ -81,7 +81,7 @@ docker compose up -d
 ```
 
 To show your own repos, set `GITHUB_USER` in `.env` before the last command. Then open
-<http://localhost:6541>. After a later change, the list takes about a minute to switch.
+<http://localhost:6541>. To switch users later, clear the cache with `docker compose down -v` first.
 
 ## Installation
 
