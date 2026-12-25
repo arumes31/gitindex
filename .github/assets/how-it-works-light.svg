@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="270" viewBox="0 0 960 270" role="img" aria-labelledby="t">
+<title id="t">How it works: fetch from the GitHub API, render safe HTML, cache in Redis, serve on your domain</title>
+<style>
+:root{--card:#fff7f9;--text:#1d1218;--muted:#5d4a54;--accent:#e02447}
+text{font:700 40px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--text);text-anchor:middle}
+.sub{font-weight:400;font-size:32px;fill:var(--muted)}
+.node{fill:var(--card);stroke:var(--accent);stroke-width:3}
+.icon,.flow{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.flow{stroke-dasharray:8 14;animation:flow 6s linear infinite}
+@keyframes flow{from{stroke-dashoffset:132}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<path class="flow" d="M198 72H282"/><path class="flow" d="M438 72H522"/><path class="flow" d="M678 72H762"/>
+<g transform="translate(120 72)"><circle class="node" r="62"/><path class="icon" d="M0-28V10M-15-4L0 11L15-4M-27 27H27"/><text y="120">Fetch</text><text class="sub" y="166">GitHub API</text></g>
+<g transform="translate(360 72)"><circle class="node" r="62"/><path class="icon" d="M-13-15L-29 0L-13 15M13-15L29 0L13 15M6-23L-6 23"/><text y="120">Render</text><text class="sub" y="166">safe HTML</text></g>
+<g transform="translate(600 72)"><circle class="node" r="62"/><path class="icon" d="M-24-18V18C-24 23-13 27 0 27S24 23 24 18V-18M-24 0C-24 5-13 9 0 9S24 5 24 0"/><ellipse class="icon" cy="-18" rx="24" ry="9"/><text y="120">Cache</text><text class="sub" y="166">in Redis</text></g>
+<g transform="translate(840 72)"><circle class="node" r="62"/><circle class="icon" r="28"/><ellipse class="icon" rx="12" ry="28"/><path class="icon" d="M-28 0H28"/><text y="120">Serve</text><text class="sub" y="166">your domain</text></g>
+</svg>
