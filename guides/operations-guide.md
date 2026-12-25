@@ -1,50 +1,37 @@
 # gitindex operations and development
 
-[Back to gitindex](../README.md)
+[Back to the README](../README.md)
 
-<p align="center">
-  <img src="../assets/readme/hero.svg" width="100%" alt="gitindex: every public repository of a GitHub user, mirrored with its README on your own domain">
-</p>
+Reference for running and developing gitindex. To install it, start with the
+[README](../README.md#quick-start).
 
-<p align="center">
-  <a href="https://github.com/arumes31/gitindex/actions/workflows/go.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/go.yml/badge.svg" alt="Go build and test status"></a>
-  <a href="https://github.com/arumes31/gitindex/actions/workflows/golangci-lint.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/golangci-lint.yml/badge.svg" alt="golangci-lint status"></a>
-  <a href="https://github.com/arumes31/gitindex/actions/workflows/gosec.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/gosec.yml/badge.svg" alt="gosec status"></a>
-  <a href="https://github.com/arumes31/gitindex/actions/workflows/govulncheck.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/govulncheck.yml/badge.svg" alt="govulncheck status"></a>
-  <a href="https://github.com/arumes31/gitindex/actions/workflows/gitsecret.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/gitsecret.yml/badge.svg" alt="Gitleaks status"></a>
-  <a href="https://github.com/arumes31/gitindex/actions/workflows/ghcr.yml"><img src="https://github.com/arumes31/gitindex/actions/workflows/ghcr.yml/badge.svg" alt="Container image build status"></a>
-  <br>
-  <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.5-00ADD8?logo=go&logoColor=white" alt="Go 1.27.5"></a>
-  <a href="https://github.com/arumes31/gitindex/pkgs/container/gitindex"><img src="https://img.shields.io/badge/ghcr.io-arumes31%2Fgitindex-2496ED?logo=docker&logoColor=white" alt="Container image on ghcr.io"></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT license"></a>
-</p>
-
-# gitindex
-
-**gitindex** is a small Go web app that lists every public repository of a
-GitHub user and mirrors each repository's README on its own page. It exists so
-search engines can index your projects under your own domain.
-
-**Live example:** <https://gitindex.reitetschlaeger.com/> (the default
-configuration points at [`github.com/arumes31`](https://github.com/arumes31)).
-
-```bash
-git clone https://github.com/arumes31/gitindex.git && cd gitindex
-docker compose up -d --build
-```
+- [Technology stack](#technology-stack)
+- [Project architecture](#project-architecture)
+- [Local development (without Docker)](#local-development-without-docker)
+- [Image tags](#image-tags)
+- [Configuration](#configuration)
+- [Going live](#going-live)
+- [Project structure](#project-structure)
+- [Key features](#key-features)
+- [Security](#security)
+- [Development workflow](#development-workflow)
+- [Coding standards](#coding-standards)
+- [Testing](#testing)
 
 ## Technology Stack
 
-| Layer | Technology | Version |
-|-------|------------|---------|
-| Language | [Go](https://go.dev/) standard library `net/http` router, `html/template`, `embed` | 1.27.5 |
-| Markdown | [goldmark](https://github.com/yuin/goldmark) with GitHub Flavored Markdown | 1.8.7 |
-| HTML sanitizer | [bluemonday](https://github.com/microcosm-cc/bluemonday) | 1.0.27 |
-| Cache | [Redis](https://redis.io/) through [go-redis](https://github.com/redis/go-redis) | Redis 7, go-redis 9.23.0 |
-| HTML parsing | `golang.org/x/net/html` | 0.62.0 |
-| Frontend | Server-rendered templates, one CSS file, vanilla JS; no framework, no CDN | |
-| Runtime image | `gcr.io/distroless/static-debian12:nonroot` (multi-stage build, pinned by digest) | |
-| Deployment | Docker Compose (app and Redis), image published to GHCR | |
+Exact library versions are in [`go.mod`](../go.mod).
+
+| Layer | Technology |
+|-------|------------|
+| Language | [Go](https://go.dev/) 1.27.5, standard library `net/http` router, `html/template`, `embed` |
+| Markdown | [goldmark](https://github.com/yuin/goldmark) with GitHub Flavored Markdown |
+| HTML sanitizer | [bluemonday](https://github.com/microcosm-cc/bluemonday) |
+| Cache | [Redis](https://redis.io/) 7 through [go-redis](https://github.com/redis/go-redis) |
+| HTML parsing | `golang.org/x/net/html` |
+| Frontend | Server-rendered templates, one CSS file, vanilla JS; no framework, no CDN |
+| Runtime image | `gcr.io/distroless/static-debian12:nonroot` (multi-stage build, pinned by digest) |
+| Deployment | Docker Compose (app and Redis), image published to GHCR |
 
 ## Project Architecture
 
@@ -81,107 +68,7 @@ flowchart LR
 | `GET` | `/healthz` | Liveness/readiness probe |
 | `GET` | `/static/*` | Embedded CSS / static assets |
 
-## Getting Started
-
-### Prerequisites
-
-- Docker with Compose, or Go 1.27.5+ and a Redis instance.
-- Recommended: a GitHub token (classic, `public_repo` scope). Without it the
-  GitHub API allows 60 requests per hour; with it 5000.
-
-### Quick start (Docker Compose)
-
-The bundled [`docker-compose.yml`](../docker-compose.yml) runs the app and its
-Redis cache with working defaults:
-
-```bash
-git clone https://github.com/arumes31/gitindex.git
-cd gitindex
-cp .env.example .env   # pins the host port to 6541; set GITHUB_TOKEN, SITE_URL, IMPRESSUM_*
-docker compose up -d --build
-```
-
-Open <http://localhost:6541>; the health probe is `/healthz`. Without a `.env`
-(or `APP_PORT`), Compose publishes a random host port; print it with
-`docker compose port app 6541`.
-
-### Run the prebuilt image (GHCR)
-
-Every push to `main` that changes more than documentation, and every `v*.*.*`
-tag, publishes `ghcr.io/arumes31/gitindex`. Image tags: `main`, `X.Y.Z` / `X.Y`
-(from Git tag `vX.Y.Z`, without the `v`), and `sha-<commit>` for pinning.
-
-<details>
-<summary><code>docker run</code> and Compose examples</summary>
-
-#### Option A — `docker run` (app + your own Redis)
-
-```bash
-# Redis (or point REDIS_ADDR at an existing instance)
-docker run -d --name gitindex-redis redis:7-alpine
-
-docker run -d --name gitindex \
-  -p 6541:6541 \
-  --link gitindex-redis:redis \
-  -e GITHUB_USER=arumes31 \
-  -e GITHUB_TOKEN=ghp_xxx \
-  -e SITE_URL=https://projects.example.com \
-  -e REDIS_ADDR=redis:6379 \
-  ghcr.io/arumes31/gitindex:main
-```
-
-#### Option B — Compose using the prebuilt image (no local build)
-
-Drop this into a `docker-compose.yml` to run the published image instead of
-building from source:
-
-```yaml
-services:
-  app:
-    image: ghcr.io/arumes31/gitindex:main
-    restart: unless-stopped
-    ports:
-      - "6541:6541"
-    environment:
-      GITHUB_USER: arumes31
-      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
-      SITE_URL: https://projects.example.com
-      REDIS_ADDR: redis:6379
-    depends_on:
-      redis:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "/app/gitindex", "-healthcheck"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    command: >
-      redis-server --save "60 1" --appendonly yes
-      --maxmemory 256mb --maxmemory-policy allkeys-lru
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-
-volumes:
-  redis-data:
-```
-
-```bash
-docker compose up -d
-```
-
-</details>
-
-### Local development (without Docker)
+## Local development (without Docker)
 
 ```bash
 docker run -d -p 6379:6379 redis:7-alpine
@@ -193,7 +80,20 @@ export GITHUB_TOKEN=ghp_xxx   # optional but recommended
 go run .
 ```
 
-### Configuration
+## Image tags
+
+[`docker-publish.yml`](../.github/workflows/docker-publish.yml) publishes
+`ghcr.io/arumes31/gitindex` for `linux/amd64` and `linux/arm64`:
+
+| Git event | Tags |
+|-----------|------|
+| Push to `main` that changes more than documentation | `edge`, `main`, `sha-<commit>` |
+| Git tag `vX.Y.Z` | `X.Y.Z`, `X.Y`, `latest`, `sha-<commit>` |
+
+There is no release yet, so `latest` and the version tags appear with the first one.
+`sha-` images built before arm64 support are `linux/amd64` only.
+
+## Configuration
 
 All configuration is via environment variables, and every value has a default
 (see [`.env.example`](../.env.example) and [`docker-compose.yml`](../docker-compose.yml)).
@@ -207,7 +107,7 @@ All configuration is via environment variables, and every value has a default
 |----------|---------|-------------|
 | `PORT` | `6541` | Port the app listens on |
 | `GITHUB_USER` | `arumes31` | GitHub user whose public repos are listed |
-| `GITHUB_TOKEN` | _(empty)_ | Classic PAT (`public_repo`); raises API limit 60/h → 5000/h |
+| `GITHUB_TOKEN` | _(empty)_ | Classic token, no scopes needed (only public data is read); raises the API limit from 60 to 5000 requests per hour |
 | `INCLUDE_FORKS` | `false` | Include forked repositories |
 | `INCLUDE_ARCHIVED` | `false` | Include archived repositories |
 
@@ -269,7 +169,7 @@ All configuration is via environment variables, and every value has a default
 |----------|---------|-------------|
 | `APP_PORT` | _(random)_ | Host port to publish; set `6541` to pin it |
 | `APP_BIND` | `0.0.0.0` | Host address to publish on; set `127.0.0.1` behind a local reverse proxy |
-| `IMAGE_NAME` | `gitindex:latest` | Local image tag when building |
+| `IMAGE_NAME` | `ghcr.io/arumes31/gitindex:edge` | Image to run; also the tag of a local build with `docker compose up -d --build` |
 | `HEALTHCHECK_INTERVAL` | `30s` | Container healthcheck interval |
 | `REDIS_IMAGE` | `redis:7-alpine@sha256:…` | Bundled Redis image (pinned by digest) |
 | `REDIS_SAVE` | `60 1` | Redis RDB snapshot policy |
@@ -279,7 +179,7 @@ All configuration is via environment variables, and every value has a default
 
 </details>
 
-### Going live
+## Going live
 
 1. **Set `SITE_URL`** to the real public URL (e.g. `https://projects.example.com`).
    Canonicals, sitemap and OG tags depend on it.
@@ -305,7 +205,8 @@ internal/imageproxy/      signed, SSRF-guarded, caching image proxy
 internal/server/          routing, middleware (CSP, rate limit), handlers, SEO, JSON-LD
 web/templates/            html/template pages and partials
 web/static/               CSS, JS and favicon (embedded into the binary)
-assets/readme/            images used by this README
+.github/assets/          README banner and diagrams, and how to regenerate them
+guides/                   this guide
 .github/workflows/        CI, security scans, image publishing
 ```
 
@@ -353,8 +254,7 @@ the public pages, the image proxy and the content mirrored from GitHub.
   If your reverse proxy is not Cloudflare and passes that header through,
   clients can pick their own rate-limit key; strip the header at the proxy.
 
-Please report vulnerabilities through
-[GitHub security advisories](https://github.com/arumes31/gitindex/security/advisories/new).
+Report vulnerabilities as described in [SECURITY.md](../SECURITY.md).
 
 ## Development Workflow
 
@@ -370,11 +270,11 @@ Please report vulnerabilities through
 | [gosec](../.github/workflows/gosec.yml) | Static security analysis |
 | [govulncheck](../.github/workflows/govulncheck.yml) | Known-vulnerability scanner |
 | [Gitleaks](../.github/workflows/gitsecret.yml) | Secret scanning |
-| [GHCR image](../.github/workflows/ghcr.yml) | Build & publish multi-stage container image |
-| [GHCR cleanup](../.github/workflows/ghcr-cleanup.yml) | Untagged package cleanup |
+| [Docker image](../.github/workflows/docker-publish.yml) | Build and publish the amd64 and arm64 container image |
+| [GHCR cleanup](../.github/workflows/ghcr-cleanup.yml) | Manual cleanup of unreferenced image versions |
 | [CodeQL](../.github/workflows/codeql.yml) | GitHub security analysis |
 | [Dependency Review](../.github/workflows/dependency-review.yml) | Pull request dependency security review |
-| [Release](../.github/workflows/release.yml) | Automated GitHub release packaging |
+| [Release](../.github/workflows/release.yml) | Draft release notes for a `v*` tag |
 
 Dependabot opens weekly, grouped update PRs for Go modules, GitHub Actions and
 the Docker base images. Pushing a `vX.Y.Z` tag drafts release notes and
@@ -395,6 +295,15 @@ publishes the versioned container image.
   CSP blocks both. Inline `<script>` blocks need `nonce="{{.Nonce}}"`.
 - GitHub Actions are pinned to a commit SHA and declare minimal `permissions`.
 
+Good examples to copy from:
+
+- a hardened outbound fetch: [`internal/imageproxy/imageproxy.go`](../internal/imageproxy/imageproxy.go)
+- middleware and its tests: [`internal/server/middleware.go`](../internal/server/middleware.go),
+  [`internal/server/middleware_test.go`](../internal/server/middleware_test.go)
+- a new setting: [`internal/config/config.go`](../internal/config/config.go), then
+  [`docker-compose.yml`](../docker-compose.yml), [`.env.example`](../.env.example)
+  and the configuration tables in this guide
+
 ## Testing
 
 Tests use the standard `testing` and `net/http/httptest` packages and live next
@@ -406,25 +315,8 @@ go test -race ./...   # what CI runs
 go vet ./...
 
 # or without a local Go toolchain
-docker run --rm -v "$PWD:/src" -w /src golang:1.27.5 go test ./...
+docker run --rm -v "$PWD:/src" -w /src golang:1.27.5 go test -race ./...
 ```
 
 Security-relevant behavior (SSRF blocking, URL signing, sanitizing, client IP
 detection, rate limiting, security headers) should get a test with every change.
-
-## Contributing
-
-Issues and pull requests are welcome. Follow the
-[development workflow](#development-workflow) and
-[coding standards](#coding-standards) above. Good examples to copy from:
-
-- a hardened outbound fetch: [`internal/imageproxy/imageproxy.go`](../internal/imageproxy/imageproxy.go)
-- middleware and its tests: [`internal/server/middleware.go`](../internal/server/middleware.go),
-  [`internal/server/middleware_test.go`](../internal/server/middleware_test.go)
-- a new setting: [`internal/config/config.go`](../internal/config/config.go), then
-  [`docker-compose.yml`](../docker-compose.yml), [`.env.example`](../.env.example)
-  and the configuration tables in this README
-
-## License
-
-[MIT](../LICENSE)
