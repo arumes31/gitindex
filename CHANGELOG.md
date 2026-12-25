@@ -22,7 +22,8 @@ commit in June 2026.
 
 ### Changed
 
-- Compose pulls the published `edge` image by default. Use `--build` for a local build.
+- Compose pulls the published `edge` image by default. Use `--build` for a local build. If your
+  `.env` still has `IMAGE_NAME=gitindex:latest`, delete that line to get the published image.
 - Compose runs the app with a read-only file system and without Linux capabilities ([#66]).
 - `REDIS_PASSWORD` also turns on password protection in the bundled Redis ([#37]).
 - Base images and the bundled Redis are pinned by digest ([#37]).
@@ -39,6 +40,7 @@ commit in June 2026.
 - Images over 12 MiB are rejected instead of cached as a truncated copy ([#66]).
 - Re-running the release workflow keeps edited release notes ([#67]).
 - Long repository descriptions are no longer cut inside a multi-byte character.
+- Rate limiter timestamps stay in order under load.
 
 ### Security
 
@@ -51,7 +53,6 @@ commit in June 2026.
 - Rate limits count IPv6 clients by /64 network ([#62]).
 - All `X-Forwarded-For` header lines are read, so clients behind a proxy that adds its own
   line can no longer choose their rate-limit key.
-- Requests that arrive at the same moment can no longer slip past the rate limit.
 - READMEs may only contain checkbox inputs, and cannot reuse site styles or ids
   ([#37], [#66]).
 - HTTPS sites send `Strict-Transport-Security`, and all pages send

@@ -80,8 +80,8 @@ cp .env.example .env
 docker compose up -d
 ```
 
-Open <http://localhost:6541>. To show your own repos, set `GITHUB_USER` in `.env`
-and run the last command again.
+To show your own repos, set `GITHUB_USER` in `.env` before the last command. Then open
+<http://localhost:6541>. After a later change, the list takes about a minute to switch.
 
 ## Installation
 
@@ -144,8 +144,8 @@ docker run -d --name gitindex --network gitindex -p 6541:6541 \
 
 Images are built for `linux/amd64` and `linux/arm64`.
 
-To update, back up your `.env`, then run the commands below. Redis is only a cache and
-needs no backup.
+To update, back up your `.env` (Redis is only a cache), then run the commands below. If `.env`
+still has `IMAGE_NAME=gitindex:latest`, delete that line first, or the old image keeps running.
 
 ```bash
 docker compose pull
