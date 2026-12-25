@@ -1,9 +1,13 @@
-.git
-.gitignore
-.env
-*.md
-assets/
-!web/**
-Dockerfile
-docker-compose.yml
-.dockerignore
+# Allowlist: only what `go build .` needs reaches the build context, so new docs,
+# workflows, local .env files and worktrees stay out without editing this file.
+# A new top-level Go package needs an entry here; the build fails without it.
+*
+!go.mod
+!go.sum
+!*.go
+!internal/
+# Templates and static files embedded by assets.go.
+!web/
+
+**/*_test.go
+**/testdata*
