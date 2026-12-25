@@ -1,8 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="name">
-<title id="name">gitindex — Index your public GitHub projects</title>
-<defs><linearGradient id="back" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f6f9ff"/><stop offset="1" stop-color="#e1eaff"/></linearGradient><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#2b55a5" stroke-opacity=".09"/></pattern></defs>
-<style>@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(16px)}}@keyframes arrive{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.drift{animation:drift 9s ease-in-out infinite}.title{animation:arrive .65s ease-out both}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
-<rect width="1280" height="320" rx="32" fill="url(#back)"/><rect width="1280" height="320" rx="32" fill="url(#grid)"/>
-<circle class="drift" cx="1100" cy="142" r="115" fill="#2b55a5" opacity=".12"/><circle cx="1150" cy="163" r="78" fill="#15a38a" opacity=".12"/>
-<g fill="none" stroke="#15a38a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M992 148h35l16-25 34 61 19-36h53"/><circle cx="989" cy="148" r="7"/><circle cx="1156" cy="148" r="7"/></g>
-<g class="title" font-family="system-ui, -apple-system, Segoe UI, sans-serif"><text x="66" y="126" font-size="66" font-weight="750" fill="#132b46">gitindex</text><text x="69" y="182" font-size="31" fill="#456181">Index your public GitHub projects</text><text x="69" y="252" font-size="21" font-weight="600" fill="#2b55a5">Browse • Mirror • Publish</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t">
+<title id="t">gitindex: every public repo, on your own domain</title>
+<style>
+:root{--bg1:#fff0f3;--bg2:#ffdfe6;--tile:#ffffff;--text:#1d1218;--muted:#5d4a54;--accent:#e02447;--accent2:#ff4b6e;--blob:.22}
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bg{animation:shift 8s ease-in-out infinite}
+.b1{animation:drift1 11s ease-in-out infinite}
+.b2{animation:drift2 9s ease-in-out infinite}
+.b3{animation:drift1 12s ease-in-out infinite reverse}
+.draw{stroke-dasharray:1 1.2;animation:draw 1.5s ease-out both}
+.d1{animation-duration:.7s;animation-delay:.4s}
+.d2{animation-duration:.6s;animation-delay:.6s}
+.d3{animation-duration:.6s;animation-delay:.8s}
+.dot{animation:fade .3s ease-out 1.2s both}
+.name{animation:rise .6s ease-out .8s both}
+.type{animation:type 1.8s steps(37) 1.5s both}
+.hold{animation:hold 1.8s steps(37) 1.5s both}
+.caret{animation:blink 1.2s step-end infinite}
+@keyframes shift{50%{transform:translateX(-1280px)}}
+@keyframes drift1{50%{transform:translate(-90px,40px)}}
+@keyframes drift2{50%{transform:translate(110px,-30px)}}
+@keyframes draw{from{stroke-dashoffset:1.1}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes type{from{transform:translateX(-850px)}}
+@keyframes hold{from{transform:translateX(850px)}}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="g"><stop offset="0" stop-color="var(--bg1)"/><stop offset=".5" stop-color="var(--bg2)"/><stop offset="1" stop-color="var(--bg1)"/></linearGradient>
+<pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="2" fill="var(--text)"/></pattern>
+<filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="42"/></filter>
+<clipPath id="card"><rect width="1280" height="320" rx="28"/></clipPath>
+<clipPath id="line"><rect x="310" y="196" width="850" height="64"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect class="bg" width="2560" height="320" fill="url(#g)"/>
+<g style="opacity:var(--blob)">
+<g class="b1"><circle cx="1090" cy="70" r="120" fill="var(--accent)" filter="url(#blur)"/></g>
+<g class="b2"><circle cx="720" cy="300" r="100" fill="var(--accent2)" filter="url(#blur)"/></g>
+<g class="b3"><circle cx="180" cy="40" r="90" fill="var(--accent)" filter="url(#blur)"/></g>
+</g>
+<rect width="1280" height="320" fill="url(#p)" opacity=".06"/>
+</g>
+<g transform="translate(88 72) scale(2.75)" fill="none" stroke="var(--accent)" stroke-linecap="round">
+<rect width="64" height="64" rx="14" fill="var(--tile)" stroke="none"/>
+<rect class="draw" x="6" y="6" width="52" height="52" rx="11" stroke-width="2" stroke-opacity=".45" pathLength="1"/>
+<path class="draw d1" d="M18.500 20.500H45.500" stroke-width="5" pathLength="1"/>
+<path class="draw d2" d="M18.500 32H37.500" stroke-width="5" pathLength="1"/>
+<path class="draw d3" d="M18.500 43.500H41.500" stroke-width="5" pathLength="1"/>
+<circle class="dot" cx="49" cy="43.500" r="3" fill="var(--accent2)" stroke="none"/>
+</g>
+<text class="name" x="302" y="162" font-size="132" font-weight="800" letter-spacing="-4" fill="var(--text)">gitindex</text>
+<g class="type" clip-path="url(#line)"><text class="hold" x="310" y="240" font-size="50" textLength="850" fill="var(--muted)">Every public repo, on your own domain</text></g>
+<g class="type"><rect class="caret" x="1168" y="202" width="5" height="48" rx="2" fill="var(--accent)"/></g>
+</svg>

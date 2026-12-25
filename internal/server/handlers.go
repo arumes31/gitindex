@@ -62,7 +62,7 @@ func repoDescription(repo github.Repo, author string) string {
 		desc = repo.Name + " — open source project by " + author + " on GitHub."
 	}
 	if len(desc) > 300 {
-		desc = desc[:300]
+		desc = strings.ToValidUTF8(desc[:300], "") // drop a rune cut in half
 	}
 	return desc
 }

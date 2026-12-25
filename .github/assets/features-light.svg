@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="472" viewBox="0 0 960 472" role="img" aria-labelledby="t">
+<title id="t">Features: repo index, README mirror, SEO ready, image proxy, Redis cache, strict CSP</title>
+<style>
+:root{--card:#fff7f9;--text:#1d1218;--accent:#e02447;--accent2:#ff4b6e}
+text{font:700 34px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--text);text-anchor:middle}
+.card{fill:var(--card);stroke:var(--accent);stroke-opacity:.3;stroke-width:2}
+.icon{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.dim{stroke:var(--accent2)}
+.nudge{animation:nudge 6s ease-in-out infinite}
+.copy{animation:copy 6s ease-in-out .4s infinite}
+.scan{animation:scan 6s ease-in-out .8s infinite}
+.sun{animation:sun 6s ease-in-out 1.2s infinite}
+.disc{animation:pulse 6s ease-in-out 1.6s infinite}
+.check{stroke-dasharray:1 1.2;animation:check 6s ease-out 2s infinite}
+.s1{animation-delay:.2s}.s2{animation-delay:.4s}
+.s3{animation-delay:1.8s}.s4{animation-delay:2s}
+@keyframes nudge{0%,30%,100%{transform:none}15%{transform:translateX(10px)}}
+@keyframes copy{0%,40%,100%{transform:none}20%{transform:translate(-14px,6px)}}
+@keyframes scan{0%,40%,100%{transform:none}13%{transform:translate(-8px,6px)}26%{transform:translate(8px,2px)}}
+@keyframes sun{0%,40%,100%{transform:none}20%{transform:translateY(10px)}}
+@keyframes pulse{0%,30%,100%{opacity:1}15%{opacity:.25}}
+@keyframes check{0%{stroke-dashoffset:1.1}15%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<g transform="translate(2 2)"><rect class="card" width="302" height="220" rx="20"/>
+<g class="icon" transform="translate(103 32)"><path class="nudge" d="M16 24H80"/><path class="nudge s1" d="M16 48H60"/><path class="nudge s2" d="M16 72H70"/></g>
+<text x="151" y="184">Repo index</text></g>
+<g transform="translate(329 2)"><rect class="card" width="302" height="220" rx="20"/>
+<g class="icon" transform="translate(103 32)"><path class="dim" d="M26 24H20a8 8 0 0 0-8 8V80a8 8 0 0 0 8 8H52a8 8 0 0 0 8-8V78"/><g class="copy"><rect x="36" y="8" width="48" height="62" rx="8" fill="var(--card)"/><path d="M50 28H70M50 48H64"/></g></g>
+<text x="151" y="184">README mirror</text></g>
+<g transform="translate(656 2)"><rect class="card" width="302" height="220" rx="20"/>
+<g class="icon" transform="translate(103 32)"><g class="scan"><circle cx="42" cy="42" r="28"/><path d="M63 63L84 84"/></g></g>
+<text x="151" y="184">SEO ready</text></g>
+<g transform="translate(2 250)"><rect class="card" width="302" height="220" rx="20"/>
+<g class="icon" transform="translate(103 32)"><rect x="8" y="14" width="80" height="66" rx="10"/><path d="M18 70L38 46L52 60L62 50L78 68"/><circle class="sun dim" cx="64" cy="32" r="5" fill="var(--accent2)"/></g>
+<text x="151" y="184">Image proxy</text></g>
+<g transform="translate(329 250)"><rect class="card" width="302" height="220" rx="20"/>
+<g class="icon" transform="translate(103 32)"><ellipse class="disc" cx="48" cy="20" rx="34" ry="12"/><path class="disc s3" d="M14 20V48C14 55 29 60 48 60S82 55 82 48V20"/><path class="disc s4" d="M14 48V76C14 83 29 88 48 88S82 83 82 76V48"/></g>
+<text x="151" y="184">Redis cache</text></g>
+<g transform="translate(656 250)"><rect class="card" width="302" height="220" rx="20"/>
+<g class="icon" transform="translate(103 32)"><path d="M48 8L82 20V46C82 66 68 82 48 90C28 82 14 66 14 46V20Z"/><path class="check" d="M33 48L44 59L64 37" pathLength="1"/></g>
+<text x="151" y="184">Strict CSP</text></g>
+</svg>

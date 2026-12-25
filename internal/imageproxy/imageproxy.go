@@ -14,6 +14,7 @@
 package imageproxy
 
 import (
+	"bytes"
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
@@ -26,7 +27,6 @@ import (
 	"net/netip"
 	"net/url"
 	"regexp"
-	"strings"
 	"time"
 
 	"gitindex/internal/cache"
@@ -351,7 +351,7 @@ func encode(img cachedImage) []byte {
 }
 
 func decode(b []byte) (cachedImage, bool) {
-	i := strings.IndexByte(string(b), '\n')
+	i := bytes.IndexByte(b, '\n')
 	if i < 0 {
 		return cachedImage{}, false
 	}

@@ -4,12 +4,15 @@
 #   * override any value via a .env file in this directory (Compose loads it
 #     automatically), or
 #   * override via shell environment variables.
-# Nothing else is required to run: `docker compose up -d --build`.
+# Nothing else is required to run:
+#   docker compose up -d                            # pull the published image
+#   docker compose up -d --build                    # build from this checkout
+#   docker compose pull && docker compose up -d     # update to the newest image
 
 services:
   app:
+    image: ${IMAGE_NAME:-ghcr.io/arumes31/gitindex:edge}
     build: .
-    image: ${IMAGE_NAME:-gitindex:latest}
     restart: unless-stopped
     # The app writes nothing to disk and needs no Linux capabilities.
     read_only: true
@@ -23,6 +26,10 @@ services:
       # Set APP_BIND=127.0.0.1 when a reverse proxy on this host fronts the app,
       # so it is not reachable directly from other machines.
       - "${APP_BIND:-0.0.0.0}:${APP_PORT:-}:${PORT:-6541}"
+    env_file:
+      # Optional; `required` needs Compose 2.24+. `environment` below wins over it.
+      - path: .env
+        required: false
     environment:
       # ---- App ----
       PORT: "${PORT:-6541}"
@@ -84,8 +91,8 @@ services:
       start_period: 10s
 
   redis:
-    # Pinned by digest for reproducible deploys; Dependabot does not track
-    # Compose files, so bump the tag and digest together when updating.
+    # Pinned by digest for reproducible deploys. Bump the tag and digest together,
+    # here and in .env.example.
     image: ${REDIS_IMAGE:-redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe}
     restart: unless-stopped
     security_opt:

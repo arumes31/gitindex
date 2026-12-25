@@ -12,27 +12,6 @@ import (
 
 // validateURLFast checks scheme, host and literal IPs; resolved-IP validation is in the dialer.
 
-func TestValidateURLFastRejectsHTTP(t *testing.T) {
-	u := mustParseURL(t, "http://example.com/image.png")
-	if err := validateURLFast(u); err == nil {
-		t.Fatal("validateURLFast accepted http URL")
-	}
-}
-
-func TestValidateURLFastRejectsFTP(t *testing.T) {
-	u := mustParseURL(t, "ftp://example.com/image.png")
-	if err := validateURLFast(u); err == nil {
-		t.Fatal("validateURLFast accepted ftp URL")
-	}
-}
-
-func TestValidateURLFastRejectsEmptyHost(t *testing.T) {
-	u := mustParseURL(t, "https:///image.png")
-	if err := validateURLFast(u); err == nil {
-		t.Fatal("validateURLFast accepted empty host")
-	}
-}
-
 func TestValidateURLFastAcceptsHTTPS(t *testing.T) {
 	u := mustParseURL(t, "https://example.com/image.png")
 	if err := validateURLFast(u); err != nil {
@@ -71,8 +50,11 @@ func TestIsBlockedIPRejectsZonedAddresses(t *testing.T) {
 	}
 }
 
-func TestValidateURLFastRejectsBlockedLiterals(t *testing.T) {
+func TestValidateURLFastRejects(t *testing.T) {
 	for _, raw := range []string{
+		"http://example.com/image.png",
+		"ftp://example.com/image.png",
+		"https:///image.png",
 		"https://[::1%25eth0]/x.png",
 		"https://[fe80::1%25eth0]/x.png",
 		"https://[fd00::1%251]:8443/x.png",

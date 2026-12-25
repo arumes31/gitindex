@@ -68,6 +68,19 @@ func TestClientIPRightmostUntrustedXFF(t *testing.T) {
 	}
 }
 
+// A proxy may add its own X-Forwarded-For line instead of extending the
+// client's (HAProxy does); the client's line must not win.
+func TestClientIPRepeatedXFFLines(t *testing.T) {
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r.RemoteAddr = "10.0.0.10:45678"
+	r.Header.Add("X-Forwarded-For", "1.2.3.4")
+	r.Header.Add("X-Forwarded-For", "198.51.100.20")
+
+	if got := clientIP(r, true, testTrusted); got != "198.51.100.20" {
+		t.Fatalf("clientIP = %q, want 198.51.100.20", got)
+	}
+}
+
 func TestRateLimiterSweepsIdleEntries(t *testing.T) {
 	limiter := newRateLimiter(time.Second, 5)
 	limiter.allow("203.0.113.1")
@@ -221,5 +234,26 @@ func TestBaseSignsAvatar(t *testing.T) {
 	}
 	if d.OGImage != "https://example.com"+d.Avatar {
 		t.Fatalf("OGImage = %q, want site URL + avatar", d.OGImage)
+	}
+}
+
+// sweep and Retry-After rely on visits being in time order, also when a
+// request had to wait for the lock while another one was admitted.
+func TestRateLimiterKeepsVisitsInOrder(t *testing.T) {
+	limiter := newRateLimiter(time.Minute, 5)
+	limiter.mu.Lock()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		limiter.allow("203.0.113.1")
+	}()
+	time.Sleep(50 * time.Millisecond) // let allow reach the lock
+	limiter.visits["203.0.113.1"] = []time.Time{time.Now()}
+	limiter.mu.Unlock()
+	<-done
+
+	visits := limiter.visits["203.0.113.1"]
+	if len(visits) != 2 || visits[1].Before(visits[0]) {
+		t.Fatalf("visits out of order: %v", visits)
 	}
 }
