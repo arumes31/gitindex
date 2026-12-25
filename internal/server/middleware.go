@@ -109,7 +109,8 @@ func clientIP(r *http.Request, trustProxy bool, trusted []netip.Prefix) string {
 	if ip := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); isValidIP(ip) {
 		return ip
 	}
-	if ip := forwardedClientIP(r.Header.Get("X-Forwarded-For"), trusted); ip != "" {
+	// Join repeated header lines: a proxy may add its own line after the client's.
+	if ip := forwardedClientIP(strings.Join(r.Header.Values("X-Forwarded-For"), ","), trusted); ip != "" {
 		return ip
 	}
 	if ip := strings.TrimSpace(r.Header.Get("X-Real-IP")); isValidIP(ip) {
