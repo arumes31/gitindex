@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/arumes31/gitindex/security/policy
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Operations guide
+    url: https://github.com/arumes31/gitindex/blob/main/guides/operations-guide.md
+    about: Configuration, going live, security model and local development.
